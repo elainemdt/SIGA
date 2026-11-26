@@ -1,0 +1,16 @@
+# Dependencias y compilados
+node_modules
+dist
+
+# Variables locales con datos privados (el .env de este proyecto solo trae una URL pública)
+.env.local
+.env.*.local
+
+# Logs y archivos del sistema
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode
+.idea

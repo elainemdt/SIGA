@@ -1,0 +1,92 @@
+/* Barra superior (Navbar.jsx): breadcrumb, indicador de conexión, avatar y botón de menú móvil. */
+
+.topbar {
+  height: 67px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 38px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #9aa6b5;
+  font-size: 12px;
+}
+
+.breadcrumb span {
+  color: #34465d;
+  font-weight: 700;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #7c8b9e;
+  font-size: 11px;
+}
+
+.connection-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #25ad7a;
+  box-shadow: 0 0 0 3px #e4f6ee;
+}
+
+.avatar {
+  margin-left: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e7eff8;
+  color: #245b91;
+  font-weight: 800;
+}
+
+.menu-toggle {
+  display: none;
+  border: 0;
+  background: none;
+  color: #253c57;
+}
+
+@media (max-width: 1050px) {
+  .topbar {
+    padding: 0 25px;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 60px;
+    padding: 0 16px;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .menu-toggle {
+    display: block;
+    padding: 5px;
+  }
+  .topbar-right {
+    margin-left: auto;
+    font-size: 0;
+    gap: 7px;
+  }
+  .topbar-right .avatar {
+    font-size: 12px;
+  }
+  .breadcrumb {
+    font-size: 11px;
+  }
+}

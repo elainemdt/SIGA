@@ -1,0 +1,210 @@
+/* Modales de formulario y de detalle (Formulario.jsx) y avisos tipo toast. */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #10243b80;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(3px);
+}
+
+.modal {
+  width: min(650px,100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 20px 70px #0c20364a;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.modal-header h2 {
+  font: 800 20px Manrope;
+  color: #213951;
+  margin: 0;
+}
+
+.modal-header p {
+  font-size: 11px;
+  color: #8d9aaa;
+  margin: 6px 0 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field-full {
+  grid-column: 1/-1;
+}
+
+.form-field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #53657a;
+}
+
+.form-field label em {
+  font-style: normal;
+  color: #d45b61;
+}
+
+.form-field input, .form-field select, .form-field textarea {
+  width: 100%;
+  border: 1px solid #dfe6ed;
+  border-radius: 7px;
+  padding: 10px 11px;
+  color: #344960;
+  background: white;
+  outline: none;
+  font-size: 11px;
+  min-height: 39px;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+  border-color: #5b91ba;
+  box-shadow: 0 0 0 3px #e8f2f9;
+}
+
+.form-field select[multiple] {
+  min-height: 100px;
+}
+
+.form-field small {
+  font-size: 9px;
+  color: #9aa6b4;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  margin-top: 23px;
+  padding-top: 17px;
+}
+
+.detail-modal {
+  width: min(600px,100%);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.detail-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #eef2f5;
+  min-width: 0;
+}
+
+.detail-item span {
+  display: block;
+  color: #91a0af;
+  font-size: 9px;
+  margin-bottom: 5px;
+}
+
+.detail-item b {
+  display: block;
+  color: #3b5067;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  max-width: min(430px,calc(100vw - 32px));
+  background: white;
+  border: 1px solid #e5ebf0;
+  border-radius: 10px;
+  padding: 13px 14px;
+  box-shadow: 0 9px 30px #20374a24;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #40546a;
+  font-size: 11px;
+}
+
+.toast>span {
+  display: grid;
+  place-items: center;
+}
+
+.toast-success>span {
+  color: #29966a;
+}
+
+.toast-error>span {
+  color: #d65d62;
+}
+
+.toast button {
+  border: 0;
+  background: none;
+  color: #9aa5b2;
+  margin-left: auto;
+  padding: 2px;
+}
+
+@media (max-width: 760px) {
+  .modal {
+    padding: 19px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .field-full {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal {
+    max-height: 94vh;
+  }
+}
+
+/* ── Campos deshabilitados (ej.: Aprendiz antes de elegir la ficha) ── */
+.form-field select:disabled,
+.form-field input:disabled {
+  background: #f6f8fa;
+  color: #9aa6b4;
+  cursor: not-allowed;
+}

@@ -1,0 +1,38 @@
+/* Layout general de la aplicación: contenedor principal, área de contenido y sus ajustes responsive. */
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.main-area {
+  margin-left: 258px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-content {
+  padding: 35px 38px 28px;
+  flex: 1;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 1050px) {
+  .main-area {
+    margin-left: 225px;
+  }
+  .page-content {
+    padding: 29px 25px;
+  }
+}
+
+@media (max-width: 760px) {
+  .main-area {
+    margin-left: 0;
+  }
+  .page-content {
+    padding: 25px 16px;
+  }
+}

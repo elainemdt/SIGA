@@ -1,0 +1,165 @@
+/* Menú lateral (Sidebar.jsx): marca, navegación, caja de ayuda, versión y overlay en móvil. */
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 258px;
+  background: #102c4f;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  padding: 25px 16px 17px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 9px 32px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #1d537e;
+  display: grid;
+  place-items: center;
+  color: #b9e6e5;
+}
+
+.brand strong {
+  font: 800 21px Manrope,sans-serif;
+  letter-spacing: 1.2px;
+  display: block;
+}
+
+.brand span {
+  font-size: 10px;
+  color: #a9bfd3;
+  display: block;
+  margin-top: 1px;
+}
+
+.mobile-close {
+  display: none;
+  margin-left: auto;
+  color: #fff;
+  background: none;
+  border: 0;
+}
+
+.nav-caption {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  font-weight: 700;
+  color: #7894b0;
+  padding: 0 13px 12px;
+}
+
+.navigation {
+  display: grid;
+  gap: 6px;
+}
+
+.nav-item {
+  height: 46px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b9c9d9;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 13px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .18s;
+}
+
+.nav-item:hover {
+  background: #193d61;
+  color: white;
+}
+
+.nav-item.active {
+  background: #1d527c;
+  color: white;
+  box-shadow: inset 3px 0 #65c4c0;
+}
+
+.nav-arrow {
+  margin-left: auto;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-help {
+  background: #193d61;
+  border: 1px solid #315576;
+  border-radius: 10px;
+  padding: 13px 11px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.help-icon {
+  color: #8dd6d1;
+}
+
+.sidebar-help b {
+  display: block;
+  font-size: 11px;
+}
+
+.sidebar-help span {
+  display: block;
+  color: #a9bfd3;
+  font-size: 10px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+.sidebar-version {
+  font-size: 10px;
+  color: #7894b0;
+  text-align: center;
+  padding-top: 18px;
+}
+
+.overlay {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .sidebar {
+    width: 225px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform .22s;
+    width: 270px;
+  }
+  .sidebar-open {
+    transform: translateX(0);
+  }
+  .mobile-close {
+    display: block;
+  }
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: #07182b80;
+    z-index: 19;
+  }
+}
