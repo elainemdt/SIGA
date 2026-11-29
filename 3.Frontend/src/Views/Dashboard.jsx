@@ -1,16 +1,18 @@
 // ─────────────────────────────────────────────────────────────
 // Dashboard.jsx · Resumen general con indicadores del backend:
 //   /api/dashboard/resumen, /aprendices-por-ficha y /ultimas-evaluaciones.
+// Muestra totales de aprendices, aprendices activos, instructores, fichas, competencias y evaluaciones.
 // Cada vez que se entra a esta vista se vuelven a consultar los datos.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState } from 'react';
 import {
   GraduationCap, UserRound, FolderKanban, BookOpenCheck, ClipboardList, Users,
-  RefreshCw, LoaderCircle, CircleAlert, ChartNoAxesColumn, CalendarDays
+  RefreshCw, LoaderCircle, CircleAlert, ChartNoAxesColumn, CalendarDays, UserCheck
 } from 'lucide-react';
 import Header from '../Components/Header';
 import Card, { StatCard } from '../Components/Card';
 import { dashboardService } from '../Services/dashboardService';
+import { aprendizService } from '../Services/aprendizService';
 
 const nombre = (p) => (p ? `${p.nombres || ''} ${p.apellidos || ''}`.trim() : '—');
 
@@ -18,14 +20,18 @@ export default function Dashboard({ notificar }) {
   const [resumen, setResumen] = useState(null);
   const [porFicha, setPorFicha] = useState([]);
   const [recientes, setRecientes] = useState([]);
+  const [activos, setActivos] = useState(0);
   const [cargando, setCargando] = useState(true);
 
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
-      const [datosResumen, datosFichas, datosRecientes] = await Promise.all([
-        dashboardService.resumen(), dashboardService.aprendicesPorFicha(), dashboardService.ultimasEvaluaciones()
+      const [datosResumen, datosFichas, datosRecientes, aprendices] = await Promise.all([
+        dashboardService.resumen(), dashboardService.aprendicesPorFicha(), dashboardService.ultimasEvaluaciones(),
+        aprendizService.listar().catch(() => null)
       ]);
+      // Aprendices activos: se usa el dato del backend si lo trae; si no, se cuentan en la lista real de aprendices.
+      setActivos(datosResumen?.aprendicesActivos ?? (Array.isArray(aprendices) ? aprendices.filter(a => String(a.estado).toUpperCase() === 'ACTIVO').length : 0));
       setResumen(datosResumen);
       setPorFicha(datosFichas || []);
       setRecientes(datosRecientes || []);
@@ -38,11 +44,12 @@ export default function Dashboard({ notificar }) {
   const promedio = Number(resumen?.promedioGeneral || 0);
   const indicadores = resumen ? [
     ['Aprendices', resumen.totalAprendices, GraduationCap, 'blue'],
-    ['Instructores', resumen.totalInstructores, UserRound, 'violet'],
-    ['Fichas', resumen.totalFichas, FolderKanban, 'orange'],
-    ['Competencias', resumen.totalCompetencias, BookOpenCheck, 'green'],
+    ['Aprendices activos', activos, UserCheck, 'green', 'Con estado ACTIVO'],
+    ['Instructores', resumen.totalInstructores, UserRound, 'teal'],
+    ['Fichas', resumen.totalFichas, FolderKanban, 'sky'],
+    ['Competencias', resumen.totalCompetencias, BookOpenCheck, 'lime'],
     ['Evaluaciones', resumen.totalEvaluaciones, ClipboardList, 'cyan'],
-    ['Usuarios', resumen.totalUsuarios, Users, 'pink']
+    ['Usuarios', resumen.totalUsuarios, Users, 'indigo']
   ] : [];
 
   return (
@@ -56,7 +63,7 @@ export default function Dashboard({ notificar }) {
       ) : resumen ? (
         <>
           <div className="stats-grid">
-            {indicadores.map(([etiqueta, valor, icono, color]) => <StatCard key={etiqueta} etiqueta={etiqueta} valor={valor} icono={icono} color={color}/>)}
+            {indicadores.map(([etiqueta, valor, icono, color, nota]) => <StatCard key={etiqueta} etiqueta={etiqueta} valor={valor} icono={icono} color={color} nota={nota}/>)}
           </div>
 
           <div className="dashboard-lower">
@@ -76,8 +83,8 @@ export default function Dashboard({ notificar }) {
               {porFicha.length ? (
                 <div className="mini-list">
                   {porFicha.map((f, i) => (
-                    <div className="mini-row" key={`${f.numero}-${i}`}>
-                      <div><b>Ficha {f.numero}</b><small>{f.programa}</small></div>
+                    <div className="mini-row" key={`${f.numeroFicha}-${i}`}>
+                      <div><b>Ficha {f.numeroFicha}</b><small>{f.programa}</small></div>
                       <strong>{f.totalAprendices}</strong>
                     </div>
                   ))}

@@ -4,7 +4,6 @@ import com.sena.sistema_aprendices.dto.AprendizRequest;
 import com.sena.sistema_aprendices.model.Aprendiz;
 import com.sena.sistema_aprendices.service.AprendizService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +11,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/aprendices")
-@RequiredArgsConstructor
 public class AprendizController {
 
     private final AprendizService service;
+    
+    // Constructor para inyectar las dependencias de Spring.
+    public AprendizController(AprendizService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Aprendiz> listar() {

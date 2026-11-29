@@ -4,7 +4,6 @@ import com.sena.sistema_aprendices.dto.FichaRequest;
 import com.sena.sistema_aprendices.exception.*;
 import com.sena.sistema_aprendices.model.*;
 import com.sena.sistema_aprendices.repository.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,13 +12,21 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class FichaService {
 
     private final FichaRepository repo;
     private final InstructorRepository instructorRepo;
     private final CompetenciaRepository competenciaRepo;
+    private final AprendizRepository aprendizRepo;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public FichaService(FichaRepository repo, InstructorRepository instructorRepo, CompetenciaRepository competenciaRepo, AprendizRepository aprendizRepo) {
+        this.repo = repo;
+        this.instructorRepo = instructorRepo;
+        this.competenciaRepo = competenciaRepo;
+        this.aprendizRepo = aprendizRepo;
+    }
 
     @Transactional(readOnly = true)
     public List<Ficha> listar() {
@@ -33,8 +40,8 @@ public class FichaService {
     }
 
     public Ficha crear(FichaRequest r) {
-        if (repo.existsByNumero(r.numero()))
-            throw new DuplicadoException("Ya existe la ficha " + r.numero());
+        if (repo.existsByNumeroFicha(r.numeroFicha()))
+            throw new DuplicadoException("Ya existe la ficha " + r.numeroFicha());
         Ficha f = new Ficha();
         aplicar(f, r);
         return repo.save(f);
@@ -42,17 +49,22 @@ public class FichaService {
 
     public Ficha actualizar(Long id, FichaRequest r) {
         Ficha f = obtener(id);
-        if (repo.existsByNumeroAndIdNot(r.numero(), id))
-            throw new DuplicadoException("Ya existe la ficha " + r.numero());
+        if (repo.existsByNumeroFichaAndIdNot(r.numeroFicha(), id))
+            throw new DuplicadoException("Ya existe la ficha " + r.numeroFicha());
         aplicar(f, r);
         return repo.save(f);
     }
 
     public void eliminar(Long id) {
-        repo.delete(obtener(id));
+        Ficha f = obtener(id);
+        if (aprendizRepo.existsByFichaId(id))
+            throw new ReglaNegocioException("No se puede eliminar la ficha " + f.getNumeroFicha() + ": tiene aprendices asociados");
+        repo.delete(f);
     }
 
     private void aplicar(Ficha f, FichaRequest r) {
+        if (r.fechaFin().isBefore(r.fechaInicio()))
+            throw new ReglaNegocioException("La fecha de finalización no puede ser anterior a la fecha de inicio");
         Instructor instructor = instructorRepo.findById(r.instructorId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Instructor con id " + r.instructorId() + " no encontrado"));
         Set<Competencia> competencias = new HashSet<>();
@@ -62,8 +74,10 @@ public class FichaService {
                         .orElseThrow(() -> new RecursoNoEncontradoException("Competencia con id " + cid + " no encontrada")));
             }
         }
-        f.setNumero(r.numero());
+        f.setNumeroFicha(r.numeroFicha());
         f.setPrograma(r.programa());
+        f.setFechaInicio(r.fechaInicio());
+        f.setFechaFin(r.fechaFin());
         f.setJornada(r.jornada());
         if (r.estado() != null) f.setEstado(r.estado());
         f.setInstructorLider(instructor);

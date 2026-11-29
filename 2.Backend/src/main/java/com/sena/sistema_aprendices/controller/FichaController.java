@@ -4,7 +4,6 @@ import com.sena.sistema_aprendices.dto.FichaRequest;
 import com.sena.sistema_aprendices.model.Ficha;
 import com.sena.sistema_aprendices.service.FichaService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +11,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/fichas")
-@RequiredArgsConstructor
 public class FichaController {
 
     private final FichaService service;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public FichaController(FichaService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Ficha> listar() {

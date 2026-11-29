@@ -4,16 +4,22 @@
 
 :root {
   font-family: 'DM Sans',sans-serif;
-  color: #243247;
-  background: #f4f7fb;
+  color: #1f3347;
+  background: #f2f8fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-weight: 400;
-  --navy: #102c4f;
-  --blue: #245b91;
-  --muted: #8290a3;
-  --line: #e8edf3;
-  --teal: #1b8c91;
+  /* Paleta: azules para la estructura, verdes para las acciones y peticiones. */
+  --navy: #0f3a5f;
+  --blue: #1d6aa8;
+  --blue-soft: #e5f0fa;
+  --green: #1a9a52;
+  --green-dark: #137f40;
+  --green-soft: #e4f6ec;
+  --teal: #12887f;
+  --muted: #5f7186;
+  --line: #e1eaf1;
+  font-size: 16px;
 }
 
 * {
@@ -23,6 +29,11 @@
 body {
   margin: 0;
   min-width: 320px;
+  overflow-x: hidden;
+}
+
+img, svg {
+  max-width: 100%;
 }
 
 button, input, select, textarea {

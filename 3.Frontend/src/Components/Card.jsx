@@ -17,11 +17,11 @@ export default function Card({ titulo, subtitulo, icono: Icono, className = '', 
   );
 }
 
-export function StatCard({ etiqueta, valor, icono: Icono, color }) {
+export function StatCard({ etiqueta, valor, icono: Icono, color, nota = 'Registros actuales' }) {
   return (
     <div className="stat-card">
       <div className={`stat-icon ${color}`}><Icono size={21}/></div>
-      <div><span>{etiqueta}</span><strong>{valor ?? 0}</strong><small>Registros actuales</small></div>
+      <div><span>{etiqueta}</span><strong>{valor ?? 0}</strong><small>{nota}</small></div>
     </div>
   );
 }

@@ -3,7 +3,6 @@ package com.sena.sistema_aprendices.controller;
 import com.sena.sistema_aprendices.model.Competencia;
 import com.sena.sistema_aprendices.service.CompetenciaService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,10 +10,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/competencias")
-@RequiredArgsConstructor
 public class CompetenciaController {
 
     private final CompetenciaService service;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public CompetenciaController(CompetenciaService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Competencia> listar() {

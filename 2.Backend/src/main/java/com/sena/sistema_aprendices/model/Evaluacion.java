@@ -1,15 +1,12 @@
 package com.sena.sistema_aprendices.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
 @Table(name = "evaluaciones")
-@Getter @Setter
 public class Evaluacion {
 
     @Id
@@ -37,4 +34,61 @@ public class Evaluacion {
 
     @Column(nullable = false)
     private LocalDate fecha;
+    // Getters y setters para acceder a los atributos de la entidad.
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Aprendiz getAprendiz() {
+        return this.aprendiz;
+    }
+
+    public void setAprendiz(Aprendiz aprendiz) {
+        this.aprendiz = aprendiz;
+    }
+
+    public Competencia getCompetencia() {
+        return this.competencia;
+    }
+
+    public void setCompetencia(Competencia competencia) {
+        this.competencia = competencia;
+    }
+
+    public Instructor getInstructor() {
+        return this.instructor;
+    }
+
+    public void setInstructor(Instructor instructor) {
+        this.instructor = instructor;
+    }
+
+    public BigDecimal getCalificacion() {
+        return this.calificacion;
+    }
+
+    public void setCalificacion(BigDecimal calificacion) {
+        this.calificacion = calificacion;
+    }
+
+    public String getObservaciones() {
+        return this.observaciones;
+    }
+
+    public void setObservaciones(String observaciones) {
+        this.observaciones = observaciones;
+    }
+
+    public LocalDate getFecha() {
+        return this.fecha;
+    }
+
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
 }

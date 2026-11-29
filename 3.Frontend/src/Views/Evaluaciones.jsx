@@ -9,6 +9,9 @@
 //   4. El instructor evaluador se propone automáticamente (el líder de la ficha),
 //      se pone la fecha, la nota (0.0 – 5.0) y las observaciones.
 //
+// Datos: id, aprendiz, competencia, instructor evaluador, fecha, calificación, observaciones
+// y resultado (Aprobada si la nota es 3.0 o más). Se puede filtrar por aprendiz y por competencia.
+//
 // El backend recibe lo mismo de siempre (aprendizId, competenciaId, instructorId,
 // calificacion, observaciones, fecha): la ficha solo sirve para filtrar las listas.
 // ─────────────────────────────────────────────────────────────
@@ -21,24 +24,24 @@ import { evaluacionService } from '../Services/evaluacionService';
 import { fichaService } from '../Services/fichaService';
 import { instructorService } from '../Services/instructorService';
 import { aprendizService } from '../Services/aprendizService';
+import { hoy, nombreCompleto } from '../Utils/catalogos';
 
-const nombre = (p) => (p ? `${p.nombres || ''} ${p.apellidos || ''}`.trim() : '');
+const nombre = nombreCompleto;
 
-// Fecha de hoy en hora LOCAL (toISOString usaría UTC y en Colombia, después de las 7 pm, daría el día siguiente).
-const hoy = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const NOTA_MINIMA = 3.0; // nota mínima aprobatoria (escala 0.0 a 5.0)
+const resultadoDe = (e) => (e.calificacion === null || e.calificacion === undefined || e.calificacion === '' ? '' : Number(e.calificacion) >= NOTA_MINIMA ? 'Aprobada' : 'No aprobada');
 
 const vacio = () => ({ fichaId: '', aprendizId: '', competenciaId: '', instructorId: '', fecha: hoy(), calificacion: '', observaciones: '' });
 
 const COLUMNAS = [
+  { clave: 'id', etiqueta: 'ID' },
   { clave: 'aprendiz', etiqueta: 'Aprendiz', render: e => nombre(e.aprendiz) },
-  { clave: 'ficha', etiqueta: 'Ficha', render: e => e.aprendiz?.ficha?.numero },
+  { clave: 'ficha', etiqueta: 'Ficha', render: e => e.aprendiz?.ficha?.numeroFicha },
   { clave: 'competencia', etiqueta: 'Competencia', render: e => e.competencia && `${e.competencia.codigo} · ${e.competencia.nombre}` },
   { clave: 'instructor', etiqueta: 'Instructor', render: e => nombre(e.instructor) },
   { clave: 'fecha', etiqueta: 'Fecha' },
   { clave: 'calificacion', etiqueta: 'Nota', tipo: 'nota' },
+  { clave: 'resultado', etiqueta: 'Resultado', tipo: 'resultado', render: resultadoDe },
   { clave: 'observaciones', etiqueta: 'Observaciones' }
 ];
 
@@ -71,6 +74,8 @@ export default function Evaluaciones({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [filtroAprendiz, setFiltroAprendiz] = useState('');
+  const [filtroCompetencia, setFiltroCompetencia] = useState('');
   const fichaPedida = useRef(null); // evita mostrar la respuesta de una ficha anterior si el usuario cambia rápido
 
   const cargar = useCallback(async () => {
@@ -121,11 +126,11 @@ export default function Evaluaciones({ notificar }) {
 
     return [
       { nombre: 'fichaId', etiqueta: 'Ficha', tipo: 'select', requerido: true, ancho: 'completo',
-        opciones: fichas.map(f => ({ valor: f.id, etiqueta: `${f.numero} · ${f.programa}${f.estado === 'ACTIVA' ? '' : ` (${f.estado})`}` })),
+        opciones: fichas.map(f => ({ valor: f.id, etiqueta: `${f.numeroFicha} · ${f.programa}${f.estado === 'ACTIVA' ? '' : ` (${f.estado})`}` })),
         ayuda: 'Paso 1: elige la ficha. Luego podrás escoger al aprendiz que vas a calificar.' },
       { nombre: 'aprendizId', etiqueta: 'Aprendiz', tipo: 'select', requerido: true,
         deshabilitado: !form.fichaId || cargandoAprendices,
-        opciones: aprendicesFicha.map(a => ({ valor: a.id, etiqueta: `${nombre(a)} · ${a.documento}${a.estado === 'ACTIVO' ? '' : ` (${a.estado})`}` })),
+        opciones: aprendicesFicha.map(a => ({ valor: a.id, etiqueta: `${nombre(a)} · ${a.numeroDocumento}${a.estado === 'ACTIVO' ? '' : ` (${a.estado})`}` })),
         ayuda: ayudaAprendiz },
       { nombre: 'competenciaId', etiqueta: 'Competencia', tipo: 'select', requerido: true,
         deshabilitado: !form.fichaId,
@@ -174,12 +179,37 @@ export default function Evaluaciones({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
+  // Opciones de los filtros: solo aprendices y competencias que ya tienen evaluaciones.
+  const unicos = (obtener, etiqueta) => {
+    const mapa = new Map();
+    registros.forEach(e => { const x = obtener(e); if (x) mapa.set(String(x.id), etiqueta(x)); });
+    return [...mapa.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  };
+  const aprendicesConNota = unicos(e => e.aprendiz, nombre);
+  const competenciasConNota = unicos(e => e.competencia, c => `${c.codigo} · ${c.nombre}`);
+  const visibles = registros.filter(e =>
+    (!filtroAprendiz || String(e.aprendiz?.id) === filtroAprendiz) &&
+    (!filtroCompetencia || String(e.competencia?.id) === filtroCompetencia));
+
+  const filtros = (
+    <>
+      <select className="filter-select" aria-label="Filtrar por aprendiz" value={filtroAprendiz} onChange={e => setFiltroAprendiz(e.target.value)}>
+        <option value="">Todos los aprendices</option>
+        {aprendicesConNota.map(([id, texto]) => <option key={id} value={id}>{texto}</option>)}
+      </select>
+      <select className="filter-select" aria-label="Filtrar por competencia" value={filtroCompetencia} onChange={e => setFiltroCompetencia(e.target.value)}>
+        <option value="">Todas las competencias</option>
+        {competenciasConNota.map(([id, texto]) => <option key={id} value={id}>{texto}</option>)}
+      </select>
+    </>
+  );
+
   return (
     <section>
       <Header etiqueta="ADMINISTRACIÓN" titulo="Gestión de evaluaciones" descripcion="Califica por ficha: elige la ficha, el aprendiz y la competencia a evaluar.">
         <button className="primary-button" onClick={crear}><Plus size={18}/> Calificar aprendiz</button>
       </Header>
-      <Tabla columnas={COLUMNAS} datos={registros} cargando={cargando}
+      <Tabla columnas={COLUMNAS} datos={visibles} cargando={cargando} filtros={filtros}
         onRefrescar={cargar} onCrear={crear} onVer={setDetalle} onEditar={editar} onEliminar={eliminar}/>
       {formulario && (
         <Formulario nombre="evaluación" editando={!!formulario.editando} campos={campos} alCambiar={alCambiar}

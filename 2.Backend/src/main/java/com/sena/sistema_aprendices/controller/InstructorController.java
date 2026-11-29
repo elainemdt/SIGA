@@ -3,7 +3,6 @@ package com.sena.sistema_aprendices.controller;
 import com.sena.sistema_aprendices.model.Instructor;
 import com.sena.sistema_aprendices.service.InstructorService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,10 +10,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/instructores")
-@RequiredArgsConstructor
 public class InstructorController {
 
     private final InstructorService service;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public InstructorController(InstructorService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Instructor> listar() {

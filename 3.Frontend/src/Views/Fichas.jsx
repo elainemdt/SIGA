@@ -1,5 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // Fichas.jsx · Módulo de gestión de fichas (/api/fichas).
+// Datos: id, número, programa, fechas de inicio y fin, jornada, estado e instructor responsable.
+// Al ver el detalle también se consultan los aprendices asociados.
 // Una ficha tiene un instructor líder y varias competencias asociadas
 // (por eso se consultan también /api/instructores y /api/competencias).
 // ─────────────────────────────────────────────────────────────
@@ -7,18 +9,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle } from '../Components/Formulario';
+import Formulario, { Detalle, ListaRelacionada } from '../Components/Formulario';
 import { fichaService } from '../Services/fichaService';
 import { instructorService } from '../Services/instructorService';
 import { competenciaService } from '../Services/competenciaService';
+import { aprendizService } from '../Services/aprendizService';
+import { nombreCompleto } from '../Utils/catalogos';
 
-const VACIO = { numero: '', programa: '', jornada: 'DIURNA', estado: 'ACTIVA', instructorId: '', competenciaIds: [] };
+const VACIO = { numeroFicha: '', programa: '', fechaInicio: '', fechaFin: '', jornada: 'DIURNA', estado: 'ACTIVA', instructorId: '', competenciaIds: [] };
 
-const nombreInstructor = (i) => (i ? `${i.nombres || ''} ${i.apellidos || ''}`.trim() : '');
+const nombreInstructor = nombreCompleto;
 
 const COLUMNAS = [
-  { clave: 'numero', etiqueta: 'Número' },
+  { clave: 'id', etiqueta: 'ID' },
+  { clave: 'numeroFicha', etiqueta: 'Número' },
   { clave: 'programa', etiqueta: 'Programa' },
+  { clave: 'fechaInicio', etiqueta: 'Inicio' },
+  { clave: 'fechaFin', etiqueta: 'Finalización' },
   { clave: 'jornada', etiqueta: 'Jornada' },
   { clave: 'instructorLider', etiqueta: 'Instructor líder', render: f => nombreInstructor(f.instructorLider) },
   { clave: 'estado', etiqueta: 'Estado', tipo: 'estado' },
@@ -26,7 +33,7 @@ const COLUMNAS = [
 ];
 
 const aFormulario = (f) => ({
-  numero: f.numero || '', programa: f.programa || '', jornada: f.jornada || 'DIURNA', estado: f.estado || 'ACTIVA',
+  numeroFicha: f.numeroFicha || '', programa: f.programa || '', fechaInicio: f.fechaInicio || '', fechaFin: f.fechaFin || '', jornada: f.jornada || 'DIURNA', estado: f.estado || 'ACTIVA',
   instructorId: f.instructorLider?.id || '', competenciaIds: (f.competencias || []).map(c => String(c.id))
 });
 
@@ -44,6 +51,8 @@ export default function Fichas({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [aprendicesFicha, setAprendicesFicha] = useState([]);
+  const [cargandoAprendices, setCargandoAprendices] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -60,9 +69,13 @@ export default function Fichas({ notificar }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  const campos = [
-    { nombre: 'numero', etiqueta: 'Número de ficha', tipo: 'text', requerido: true },
+  // Función (y no arreglo) porque la fecha de finalización depende de la fecha de inicio.
+  const campos = (form) => [
+    { nombre: 'numeroFicha', etiqueta: 'Número de ficha', tipo: 'text', requerido: true },
     { nombre: 'programa', etiqueta: 'Programa de formación', tipo: 'text', requerido: true },
+    { nombre: 'fechaInicio', etiqueta: 'Fecha de inicio', tipo: 'date', requerido: true },
+    { nombre: 'fechaFin', etiqueta: 'Fecha de finalización', tipo: 'date', requerido: true, min: form.fechaInicio || undefined,
+      ayuda: 'No puede ser anterior a la fecha de inicio.' },
     { nombre: 'jornada', etiqueta: 'Jornada', tipo: 'select', requerido: true, opciones: ['DIURNA', 'NOCTURNA', 'MIXTA'] },
     { nombre: 'estado', etiqueta: 'Estado', tipo: 'select', requerido: true, opciones: ['ACTIVA', 'FINALIZADA'] },
     { nombre: 'instructorId', etiqueta: 'Instructor líder', tipo: 'select', requerido: true,
@@ -84,12 +97,24 @@ export default function Fichas({ notificar }) {
   };
 
   const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "${item.numero}"? Esta acción no se puede deshacer.`)) return;
+    if (!window.confirm(`¿Seguro que deseas eliminar "${item.numeroFicha}"? Esta acción no se puede deshacer.`)) return;
     try {
       await fichaService.eliminar(item.id);
       notificar('success', 'Registro eliminado correctamente.');
       await cargar();
     } catch (error) { notificar('error', error.message); }
+  };
+
+  // Detalle + consulta de los aprendices asociados a la ficha.
+  const ver = async (item) => {
+    setDetalle(item);
+    setAprendicesFicha([]);
+    setCargandoAprendices(true);
+    try {
+      const datos = await aprendizService.listarPorFicha(item.id);
+      setAprendicesFicha(Array.isArray(datos) ? datos : []);
+    } catch (error) { notificar('error', error.message); }
+    finally { setCargandoAprendices(false); }
   };
 
   const crear = () => setFormulario({ editando: null });
@@ -101,13 +126,18 @@ export default function Fichas({ notificar }) {
         <button className="primary-button" onClick={crear}><Plus size={18}/> Nuevo registro</button>
       </Header>
       <Tabla columnas={COLUMNAS} datos={registros} cargando={cargando}
-        onRefrescar={cargar} onCrear={crear} onVer={setDetalle} onEditar={editar} onEliminar={eliminar}/>
+        onRefrescar={cargar} onCrear={crear} onVer={ver} onEditar={editar} onEliminar={eliminar}/>
       {formulario && (
         <Formulario nombre="ficha" editando={!!formulario.editando} campos={campos}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
           onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
       )}
-      {detalle && <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}/>}
+      {detalle && (
+        <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}>
+          <ListaRelacionada titulo="Aprendices asociados" cargando={cargandoAprendices} vacio="Esta ficha todavía no tiene aprendices."
+            items={aprendicesFicha.map(a => ({ clave: a.id, titulo: nombreCompleto(a), detalle: `${a.tipoDocumento || 'CC'} ${a.numeroDocumento} · ${a.estado}` }))}/>
+        </Detalle>
+      )}
     </section>
   );
 }

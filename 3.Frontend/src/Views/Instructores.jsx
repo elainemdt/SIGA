@@ -1,35 +1,44 @@
 // ─────────────────────────────────────────────────────────────
 // Instructores.jsx · Módulo de gestión de instructores (/api/instructores).
+// Datos: id, tipo y número de documento, nombres, apellidos, correo, teléfono, especialidad y estado.
+// Al ver el detalle de un instructor también se consultan sus fichas asignadas.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle } from '../Components/Formulario';
+import Formulario, { Detalle, ListaRelacionada } from '../Components/Formulario';
 import { instructorService } from '../Services/instructorService';
+import { fichaService } from '../Services/fichaService';
+import { TIPOS_DOCUMENTO } from '../Utils/catalogos';
 
-const VACIO = { documento: '', nombres: '', apellidos: '', email: '', telefono: '', especialidad: '' };
+const VACIO = { tipoDocumento: 'CC', numeroDocumento: '', nombres: '', apellidos: '', correo: '', telefono: '', especialidad: '', estado: 'ACTIVO' };
 
 const CAMPOS = [
-  { nombre: 'documento', etiqueta: 'Número de documento', tipo: 'text', requerido: true },
+  { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', tipo: 'select', requerido: true, opciones: TIPOS_DOCUMENTO },
+  { nombre: 'numeroDocumento', etiqueta: 'Número de documento', tipo: 'text', requerido: true },
   { nombre: 'nombres', etiqueta: 'Nombres', tipo: 'text', requerido: true },
   { nombre: 'apellidos', etiqueta: 'Apellidos', tipo: 'text', requerido: true },
-  { nombre: 'email', etiqueta: 'Correo electrónico', tipo: 'email', requerido: true },
-  { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel' },
-  { nombre: 'especialidad', etiqueta: 'Especialidad', tipo: 'text' }
+  { nombre: 'correo', etiqueta: 'Correo electrónico', tipo: 'email', requerido: true },
+  { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', requerido: true },
+  { nombre: 'especialidad', etiqueta: 'Especialidad', tipo: 'text', requerido: true },
+  { nombre: 'estado', etiqueta: 'Estado', tipo: 'select', requerido: true, opciones: ['ACTIVO', 'INACTIVO'] }
 ];
 
 const COLUMNAS = [
-  { clave: 'documento', etiqueta: 'Documento' },
+  { clave: 'id', etiqueta: 'ID' },
+  { clave: 'numeroDocumento', etiqueta: 'Documento', render: i => i.numeroDocumento && `${i.tipoDocumento || 'CC'} ${i.numeroDocumento}` },
   { clave: 'nombres', etiqueta: 'Nombres' },
   { clave: 'apellidos', etiqueta: 'Apellidos' },
-  { clave: 'email', etiqueta: 'Correo' },
-  { clave: 'especialidad', etiqueta: 'Especialidad' }
+  { clave: 'correo', etiqueta: 'Correo' },
+  { clave: 'telefono', etiqueta: 'Teléfono' },
+  { clave: 'especialidad', etiqueta: 'Especialidad' },
+  { clave: 'estado', etiqueta: 'Estado', tipo: 'estado' }
 ];
 
 const aFormulario = (i) => ({
-  documento: i.documento || '', nombres: i.nombres || '', apellidos: i.apellidos || '',
-  email: i.email || '', telefono: i.telefono || '', especialidad: i.especialidad || ''
+  tipoDocumento: i.tipoDocumento || 'CC', numeroDocumento: i.numeroDocumento || '', nombres: i.nombres || '', apellidos: i.apellidos || '',
+  correo: i.correo || '', telefono: i.telefono || '', especialidad: i.especialidad || '', estado: i.estado || 'ACTIVO'
 });
 
 export default function Instructores({ notificar }) {
@@ -37,6 +46,8 @@ export default function Instructores({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [fichasAsignadas, setFichasAsignadas] = useState([]);
+  const [cargandoFichas, setCargandoFichas] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -69,6 +80,18 @@ export default function Instructores({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
+  // Detalle + consulta de las fichas donde este instructor es el líder.
+  const ver = async (item) => {
+    setDetalle(item);
+    setFichasAsignadas([]);
+    setCargandoFichas(true);
+    try {
+      const fichas = await fichaService.listar();
+      setFichasAsignadas((Array.isArray(fichas) ? fichas : []).filter(f => f.instructorLider?.id === item.id));
+    } catch (error) { notificar('error', error.message); }
+    finally { setCargandoFichas(false); }
+  };
+
   const crear = () => setFormulario({ editando: null });
   const editar = (item) => setFormulario({ editando: item });
 
@@ -78,13 +101,18 @@ export default function Instructores({ notificar }) {
         <button className="primary-button" onClick={crear}><Plus size={18}/> Nuevo registro</button>
       </Header>
       <Tabla columnas={COLUMNAS} datos={registros} cargando={cargando}
-        onRefrescar={cargar} onCrear={crear} onVer={setDetalle} onEditar={editar} onEliminar={eliminar}/>
+        onRefrescar={cargar} onCrear={crear} onVer={ver} onEditar={editar} onEliminar={eliminar}/>
       {formulario && (
         <Formulario nombre="instructor" editando={!!formulario.editando} campos={CAMPOS}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
           onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
       )}
-      {detalle && <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}/>}
+      {detalle && (
+        <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}>
+          <ListaRelacionada titulo="Fichas asignadas" cargando={cargandoFichas} vacio="Este instructor no tiene fichas asignadas."
+            items={fichasAsignadas.map(f => ({ clave: f.id, titulo: `Ficha ${f.numeroFicha}`, detalle: `${f.programa} · ${f.jornada}` }))}/>
+        </Detalle>
+      )}
     </section>
   );
 }

@@ -1,9 +1,9 @@
 package com.sena.sistema_aprendices.service;
 
 import com.sena.sistema_aprendices.dto.*;
+import com.sena.sistema_aprendices.model.EstadoAprendiz;
 import com.sena.sistema_aprendices.model.Evaluacion;
 import com.sena.sistema_aprendices.repository.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DashboardService {
 
@@ -25,11 +24,22 @@ public class DashboardService {
     private final CompetenciaRepository competenciaRepo;
     private final EvaluacionRepository evaluacionRepo;
 
+    // Constructor para inyectar las dependencias de Spring.
+    public DashboardService(UsuarioRepository usuarioRepo, AprendizRepository aprendizRepo, InstructorRepository instructorRepo, FichaRepository fichaRepo, CompetenciaRepository competenciaRepo, EvaluacionRepository evaluacionRepo) {
+        this.usuarioRepo = usuarioRepo;
+        this.aprendizRepo = aprendizRepo;
+        this.instructorRepo = instructorRepo;
+        this.fichaRepo = fichaRepo;
+        this.competenciaRepo = competenciaRepo;
+        this.evaluacionRepo = evaluacionRepo;
+    }
+
     public ResumenDashboard resumen() {
         Double promedio = evaluacionRepo.promedioGeneral();
         return new ResumenDashboard(
                 usuarioRepo.count(),
                 aprendizRepo.count(),
+                aprendizRepo.countByEstado(EstadoAprendiz.ACTIVO),
                 instructorRepo.count(),
                 fichaRepo.count(),
                 competenciaRepo.count(),
@@ -45,7 +55,7 @@ public class DashboardService {
 
     public List<PromedioPorFicha> promedioPorFicha() {
         return evaluacionRepo.promedioPorFicha().stream()
-                .map(p -> new PromedioPorFicha(p.numero(), p.programa(),
+                .map(p -> new PromedioPorFicha(p.numeroFicha(), p.programa(),
                         p.promedio() == null ? 0.0 : Math.round(p.promedio() * 100.0) / 100.0,
                         p.totalEvaluaciones()))
                 .toList();

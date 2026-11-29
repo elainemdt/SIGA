@@ -4,6 +4,8 @@ import com.sena.sistema_aprendices.model.Ficha;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FichaRepository extends JpaRepository<Ficha, Long> {
-    boolean existsByNumero(String numero);
-    boolean existsByNumeroAndIdNot(String numero, Long id);
+    boolean existsByNumeroFicha(String numeroFicha);
+    boolean existsByNumeroFichaAndIdNot(String numeroFicha, Long id);
+    boolean existsByInstructorLiderId(Long instructorId);
+    boolean existsByCompetenciasId(Long competenciaId);
 }

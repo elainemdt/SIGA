@@ -4,7 +4,6 @@ import com.sena.sistema_aprendices.dto.EvaluacionRequest;
 import com.sena.sistema_aprendices.exception.*;
 import com.sena.sistema_aprendices.model.*;
 import com.sena.sistema_aprendices.repository.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,7 +12,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class EvaluacionService {
 
@@ -24,6 +22,14 @@ public class EvaluacionService {
     private final AprendizRepository aprendizRepo;
     private final CompetenciaRepository competenciaRepo;
     private final InstructorRepository instructorRepo;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public EvaluacionService(EvaluacionRepository repo, AprendizRepository aprendizRepo, CompetenciaRepository competenciaRepo, InstructorRepository instructorRepo) {
+        this.repo = repo;
+        this.aprendizRepo = aprendizRepo;
+        this.competenciaRepo = competenciaRepo;
+        this.instructorRepo = instructorRepo;
+    }
 
     @Transactional(readOnly = true)
     public List<Evaluacion> listar() {
@@ -75,12 +81,20 @@ public class EvaluacionService {
         if (aprendiz.getEstado() != EstadoAprendiz.ACTIVO)
             throw new ReglaNegocioException("Solo se puede evaluar a aprendices en estado ACTIVO (actual: " + aprendiz.getEstado() + ")");
 
+        // Regla: el instructor, la competencia y la ficha deben estar vigentes
+        if (instructor.getEstado() != EstadoUsuario.ACTIVO)
+            throw new ReglaNegocioException("El instructor está INACTIVO y no puede registrar evaluaciones");
+        if (competencia.getEstado() != EstadoCompetencia.ACTIVA)
+            throw new ReglaNegocioException("La competencia " + competencia.getCodigo() + " está INACTIVA");
+        if (aprendiz.getFicha().getEstado() != EstadoFicha.ACTIVA)
+            throw new ReglaNegocioException("La ficha " + aprendiz.getFicha().getNumeroFicha() + " está FINALIZADA");
+
         // Regla: la competencia debe pertenecer a la ficha del aprendiz
         boolean enFicha = aprendiz.getFicha().getCompetencias().stream()
                 .anyMatch(c -> c.getId().equals(competencia.getId()));
         if (!enFicha)
             throw new ReglaNegocioException("La competencia " + competencia.getCodigo()
-                    + " no pertenece a la ficha " + aprendiz.getFicha().getNumero() + " del aprendiz");
+                    + " no pertenece a la ficha " + aprendiz.getFicha().getNumeroFicha() + " del aprendiz");
 
         // Regla: una sola evaluación por aprendiz y competencia
         boolean duplicada = idActual == null

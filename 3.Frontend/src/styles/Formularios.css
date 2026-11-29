@@ -30,14 +30,14 @@
 }
 
 .modal-header h2 {
-  font: 800 20px Manrope;
-  color: #213951;
+  font: 800 22px Manrope;
+  color: var(--navy);
   margin: 0;
 }
 
 .modal-header p {
-  font-size: 11px;
-  color: #8d9aaa;
+  font-size: 14.5px;
+  color: var(--muted);
   margin: 6px 0 0;
 }
 
@@ -59,9 +59,9 @@
 }
 
 .form-field label {
-  font-size: 11px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: #53657a;
+  color: #2a3f54;
 }
 
 .form-field label em {
@@ -71,14 +71,14 @@
 
 .form-field input, .form-field select, .form-field textarea {
   width: 100%;
-  border: 1px solid #dfe6ed;
+  border: 1px solid #cddbe7;
   border-radius: 7px;
   padding: 10px 11px;
-  color: #344960;
+  color: #1f3347;
   background: white;
   outline: none;
-  font-size: 11px;
-  min-height: 39px;
+  font-size: 15px;
+  min-height: 44px;
 }
 
 .form-field textarea {
@@ -86,8 +86,8 @@
 }
 
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
-  border-color: #5b91ba;
-  box-shadow: 0 0 0 3px #e8f2f9;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
 }
 
 .form-field select[multiple] {
@@ -95,8 +95,8 @@
 }
 
 .form-field small {
-  font-size: 9px;
-  color: #9aa6b4;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .modal-actions {
@@ -126,21 +126,21 @@
 
 .detail-item span {
   display: block;
-  color: #91a0af;
-  font-size: 9px;
+  color: var(--muted);
+  font-size: 13px;
   margin-bottom: 5px;
 }
 
 .detail-item b {
   display: block;
-  color: #3b5067;
-  font-size: 11px;
+  color: #1f3347;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
 .toast {
   position: fixed;
-  right: 24px;
+  left: 24px;
   bottom: 24px;
   z-index: 80;
   max-width: min(430px,calc(100vw - 32px));
@@ -152,8 +152,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #40546a;
-  font-size: 11px;
+  color: #1f3347;
+  font-size: 15px;
 }
 
 .toast>span {
@@ -162,7 +162,7 @@
 }
 
 .toast-success>span {
-  color: #29966a;
+  color: var(--green);
 }
 
 .toast-error>span {
@@ -187,6 +187,19 @@
   .field-full {
     grid-column: auto;
   }
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+  .modal-actions button {
+    width: 100%;
+  }
+  /* El aviso no tapa el botón flotante de ayuda */
+  .toast {
+    left: 12px;
+    right: 74px;
+    bottom: 14px;
+    max-width: none;
+  }
 }
 
 @media (max-width: 420px) {
@@ -204,7 +217,69 @@
 /* ── Campos deshabilitados (ej.: Aprendiz antes de elegir la ficha) ── */
 .form-field select:disabled,
 .form-field input:disabled {
-  background: #f6f8fa;
-  color: #9aa6b4;
+  background: #f1f5f8;
+  color: #8191a1;
   cursor: not-allowed;
+}
+
+/* ── Información relacionada dentro del detalle (aprendices de una ficha, fichas de un instructor...) ── */
+.related-block {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5faf8;
+  padding: 14px 16px;
+}
+
+.related-block h3 {
+  font: 700 16px Manrope, sans-serif;
+  color: var(--navy);
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.related-block h3 em {
+  font: 700 13px Manrope, sans-serif;
+  font-style: normal;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+
+.related-block ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.related-block li {
+  padding: 8px 0;
+  border-bottom: 1px solid #e3ece8;
+  font-size: 14.5px;
+  color: #1f3347;
+}
+
+.related-block li:last-child {
+  border-bottom: 0;
+}
+
+.related-block li small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.related-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
 }

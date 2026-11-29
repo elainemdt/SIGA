@@ -1,5 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // Aprendices.jsx · Módulo de gestión de aprendices (/api/aprendices).
+// Datos: id, tipo y número de documento, nombres, apellidos, correo, teléfono,
+// fecha de nacimiento, estado y ficha asociada.
 // Cada aprendiz pertenece a UNA ficha, por eso también se consulta /api/fichas
 // para llenar la lista desplegable "Ficha asociada".
 // ─────────────────────────────────────────────────────────────
@@ -10,21 +12,25 @@ import Tabla from '../Components/Tabla';
 import Formulario, { Detalle } from '../Components/Formulario';
 import { aprendizService } from '../Services/aprendizService';
 import { fichaService } from '../Services/fichaService';
+import { TIPOS_DOCUMENTO, hoy } from '../Utils/catalogos';
 
-const VACIO = { documento: '', nombres: '', apellidos: '', email: '', telefono: '', estado: 'ACTIVO', fichaId: '' };
+const VACIO = { tipoDocumento: 'CC', numeroDocumento: '', nombres: '', apellidos: '', correo: '', telefono: '', fechaNacimiento: '', estado: 'ACTIVO', fichaId: '' };
 
 const COLUMNAS = [
-  { clave: 'documento', etiqueta: 'Documento' },
+  { clave: 'id', etiqueta: 'ID' },
+  { clave: 'numeroDocumento', etiqueta: 'Documento', render: a => a.numeroDocumento && `${a.tipoDocumento || 'CC'} ${a.numeroDocumento}` },
   { clave: 'nombres', etiqueta: 'Nombres' },
   { clave: 'apellidos', etiqueta: 'Apellidos' },
-  { clave: 'email', etiqueta: 'Correo' },
-  { clave: 'ficha', etiqueta: 'Ficha', render: a => a.ficha && `${a.ficha.numero} · ${a.ficha.programa}` },
+  { clave: 'correo', etiqueta: 'Correo' },
+  { clave: 'telefono', etiqueta: 'Teléfono' },
+  { clave: 'fechaNacimiento', etiqueta: 'Nacimiento' },
+  { clave: 'ficha', etiqueta: 'Ficha', render: a => a.ficha && `${a.ficha.numeroFicha} · ${a.ficha.programa}` },
   { clave: 'estado', etiqueta: 'Estado', tipo: 'estado' }
 ];
 
 const aFormulario = (a) => ({
-  documento: a.documento || '', nombres: a.nombres || '', apellidos: a.apellidos || '',
-  email: a.email || '', telefono: a.telefono || '', estado: a.estado || 'ACTIVO', fichaId: a.ficha?.id || ''
+  tipoDocumento: a.tipoDocumento || 'CC', numeroDocumento: a.numeroDocumento || '', nombres: a.nombres || '', apellidos: a.apellidos || '',
+  correo: a.correo || '', telefono: a.telefono || '', fechaNacimiento: a.fechaNacimiento || '', estado: a.estado || 'ACTIVO', fichaId: a.ficha?.id || ''
 });
 
 // El backend espera "fichaId" como número.
@@ -50,14 +56,16 @@ export default function Aprendices({ notificar }) {
   useEffect(() => { cargar(); }, [cargar]);
 
   const campos = [
-    { nombre: 'documento', etiqueta: 'Número de documento', tipo: 'text', requerido: true },
+    { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', tipo: 'select', requerido: true, opciones: TIPOS_DOCUMENTO },
+    { nombre: 'numeroDocumento', etiqueta: 'Número de documento', tipo: 'text', requerido: true },
     { nombre: 'nombres', etiqueta: 'Nombres', tipo: 'text', requerido: true },
     { nombre: 'apellidos', etiqueta: 'Apellidos', tipo: 'text', requerido: true },
-    { nombre: 'email', etiqueta: 'Correo electrónico', tipo: 'email', requerido: true },
-    { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel' },
+    { nombre: 'correo', etiqueta: 'Correo electrónico', tipo: 'email', requerido: true },
+    { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', requerido: true },
+    { nombre: 'fechaNacimiento', etiqueta: 'Fecha de nacimiento', tipo: 'date', requerido: true, max: hoy() },
     { nombre: 'estado', etiqueta: 'Estado', tipo: 'select', requerido: true, opciones: ['ACTIVO', 'RETIRADO', 'EGRESADO'] },
     { nombre: 'fichaId', etiqueta: 'Ficha asociada', tipo: 'select', requerido: true,
-      opciones: fichas.map(f => ({ valor: f.id, etiqueta: `${f.numero} · ${f.programa}` })) }
+      opciones: fichas.map(f => ({ valor: f.id, etiqueta: `${f.numeroFicha} · ${f.programa}` })) }
   ];
 
   const guardar = async (form) => {

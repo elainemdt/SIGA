@@ -88,7 +88,7 @@ export default function Formulario({ nombre, editando, campos, valoresIniciales,
             <h2>{editando ? 'Editar' : 'Registrar'} {nombre}</h2>
             <p>Completa los campos del formulario.</p>
           </div>
-          <button className="icon-button" onClick={onCerrar}><X size={19}/></button>
+          <button className="icon-button" aria-label="Cerrar" onClick={onCerrar}><X size={19}/></button>
         </div>
         <form onSubmit={enviar}>
           <div className="form-grid">
@@ -107,14 +107,24 @@ export default function Formulario({ nombre, editando, campos, valoresIniciales,
 }
 
 // Convierte un valor del backend (texto, objeto o lista) en texto para mostrar.
+// Etiquetas con tilde para los campos del backend (el resto se genera desde el nombre del campo).
+const ETIQUETAS = {
+  numeroFicha: 'Número de ficha', telefono: 'Teléfono', calificacion: 'Calificación', descripcion: 'Descripción',
+  fechaInicio: 'Fecha de inicio', fechaFin: 'Fecha de finalización', fechaNacimiento: 'Fecha de nacimiento',
+  tipoDocumento: 'Tipo de documento', numeroDocumento: 'Número de documento', instructorLider: 'Instructor responsable',
+  id: 'Identificador', correo: 'Correo', duracionHoras: 'Duración (horas)'
+};
+const etiquetaDe = (clave) => ETIQUETAS[clave] || clave.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, s => s.toUpperCase());
+
 function formatear(valor) {
   if (valor === null || valor === undefined || valor === '') return '—';
-  if (Array.isArray(valor)) return valor.map(v => v.nombre || v.numero).join(', ') || '—';
-  if (typeof valor === 'object') return valor.nombre || valor.numero || `${valor.nombres || ''} ${valor.apellidos || ''}`.trim() || '—';
+  if (Array.isArray(valor)) return valor.map(v => v.nombre || v.numeroFicha).join(', ') || '—';
+  if (typeof valor === 'object') return valor.nombre || valor.numeroFicha || `${valor.nombres || ''} ${valor.apellidos || ''}`.trim() || '—';
   return String(valor);
 }
 
-export function Detalle({ registro, onCerrar, onEditar }) {
+// children (opcional): información relacionada que se muestra debajo de los datos (ver ListaRelacionada).
+export function Detalle({ registro, onCerrar, onEditar, children }) {
   return (
     <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="modal detail-modal">
@@ -125,16 +135,30 @@ export function Detalle({ registro, onCerrar, onEditar }) {
         <div className="detail-grid">
           {Object.entries(registro).map(([clave, valor]) => (
             <div className="detail-item" key={clave}>
-              <span>{clave.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase())}</span>
+              <span>{etiquetaDe(clave)}</span>
               <b>{formatear(valor)}</b>
             </div>
           ))}
         </div>
+        {children}
         <div className="modal-actions">
           <button className="secondary-button" onClick={onCerrar}>Cerrar</button>
           <button className="primary-button" onClick={() => { onCerrar(); onEditar(registro); }}><Pencil size={16}/> Editar</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Lista de registros relacionados dentro del Detalle (ej.: aprendices de una ficha).
+// items: [{ clave, titulo, detalle }]   cargando: true mientras se consulta el backend.
+export function ListaRelacionada({ titulo, items, cargando, vacio = 'Sin registros relacionados.' }) {
+  return (
+    <div className="related-block">
+      <h3>{titulo}{!cargando && <em>{items.length}</em>}</h3>
+      {cargando ? <p className="related-empty"><LoaderCircle className="spin" size={16}/> Consultando...</p>
+        : items.length === 0 ? <p className="related-empty">{vacio}</p>
+        : <ul>{items.map(i => <li key={i.clave}><b>{i.titulo}</b>{i.detalle && <small>{i.detalle}</small>}</li>)}</ul>}
     </div>
   );
 }

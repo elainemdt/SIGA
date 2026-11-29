@@ -3,17 +3,20 @@ package com.sena.sistema_aprendices.controller;
 import com.sena.sistema_aprendices.dto.*;
 import com.sena.sistema_aprendices.model.Evaluacion;
 import com.sena.sistema_aprendices.service.DashboardService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/dashboard")
-@RequiredArgsConstructor
 public class DashboardController {
 
     private final DashboardService service;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public DashboardController(DashboardService service) {
+        this.service = service;
+    }
 
     @GetMapping("/resumen")
     public ResumenDashboard resumen() {

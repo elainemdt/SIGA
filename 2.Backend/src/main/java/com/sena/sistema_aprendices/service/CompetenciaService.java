@@ -3,18 +3,27 @@ package com.sena.sistema_aprendices.service;
 import com.sena.sistema_aprendices.exception.*;
 import com.sena.sistema_aprendices.model.Competencia;
 import com.sena.sistema_aprendices.repository.CompetenciaRepository;
-import lombok.RequiredArgsConstructor;
+import com.sena.sistema_aprendices.repository.EvaluacionRepository;
+import com.sena.sistema_aprendices.repository.FichaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CompetenciaService {
 
     private final CompetenciaRepository repo;
+    private final FichaRepository fichaRepo;
+    private final EvaluacionRepository evaluacionRepo;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public CompetenciaService(CompetenciaRepository repo, FichaRepository fichaRepo, EvaluacionRepository evaluacionRepo) {
+        this.repo = repo;
+        this.fichaRepo = fichaRepo;
+        this.evaluacionRepo = evaluacionRepo;
+    }
 
     @Transactional(readOnly = true)
     public List<Competencia> listar() {
@@ -41,11 +50,17 @@ public class CompetenciaService {
         c.setCodigo(datos.getCodigo());
         c.setNombre(datos.getNombre());
         c.setDescripcion(datos.getDescripcion());
-        c.setHoras(datos.getHoras());
+        c.setDuracionHoras(datos.getDuracionHoras());
+        if (datos.getEstado() != null) c.setEstado(datos.getEstado());
         return repo.save(c);
     }
 
     public void eliminar(Long id) {
-        repo.delete(obtener(id));
+        Competencia c = obtener(id);
+        if (fichaRepo.existsByCompetenciasId(id))
+            throw new ReglaNegocioException("La competencia está asignada a una ficha; quítala de la ficha primero");
+        if (evaluacionRepo.existsByCompetenciaId(id))
+            throw new ReglaNegocioException("La competencia tiene evaluaciones; márcala como INACTIVA en lugar de eliminarla");
+        repo.delete(c);
     }
 }

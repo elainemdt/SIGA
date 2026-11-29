@@ -4,19 +4,25 @@ import com.sena.sistema_aprendices.dto.AprendizRequest;
 import com.sena.sistema_aprendices.exception.*;
 import com.sena.sistema_aprendices.model.*;
 import com.sena.sistema_aprendices.repository.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class AprendizService {
 
     private final AprendizRepository repo;
     private final FichaRepository fichaRepo;
+    private final EvaluacionRepository evaluacionRepo;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public AprendizService(AprendizRepository repo, FichaRepository fichaRepo, EvaluacionRepository evaluacionRepo) {
+        this.repo = repo;
+        this.fichaRepo = fichaRepo;
+        this.evaluacionRepo = evaluacionRepo;
+    }
 
     @Transactional(readOnly = true)
     public List<Aprendiz> listar() {
@@ -37,10 +43,10 @@ public class AprendizService {
     }
 
     public Aprendiz crear(AprendizRequest r) {
-        if (repo.existsByDocumento(r.documento()))
-            throw new DuplicadoException("Ya existe un aprendiz con el documento " + r.documento());
-        if (repo.existsByEmail(r.email()))
-            throw new DuplicadoException("Ya existe un aprendiz con el correo " + r.email());
+        if (repo.existsByNumeroDocumento(r.numeroDocumento()))
+            throw new DuplicadoException("Ya existe un aprendiz con el documento " + r.numeroDocumento());
+        if (repo.existsByCorreo(r.correo()))
+            throw new DuplicadoException("Ya existe un aprendiz con el correo " + r.correo());
         Aprendiz a = new Aprendiz();
         aplicar(a, r);
         return repo.save(a);
@@ -48,26 +54,31 @@ public class AprendizService {
 
     public Aprendiz actualizar(Long id, AprendizRequest r) {
         Aprendiz a = obtener(id);
-        if (repo.existsByDocumentoAndIdNot(r.documento(), id))
-            throw new DuplicadoException("Ya existe un aprendiz con el documento " + r.documento());
-        if (repo.existsByEmailAndIdNot(r.email(), id))
-            throw new DuplicadoException("Ya existe un aprendiz con el correo " + r.email());
+        if (repo.existsByNumeroDocumentoAndIdNot(r.numeroDocumento(), id))
+            throw new DuplicadoException("Ya existe un aprendiz con el documento " + r.numeroDocumento());
+        if (repo.existsByCorreoAndIdNot(r.correo(), id))
+            throw new DuplicadoException("Ya existe un aprendiz con el correo " + r.correo());
         aplicar(a, r);
         return repo.save(a);
     }
 
     public void eliminar(Long id) {
-        repo.delete(obtener(id));
+        Aprendiz a = obtener(id);
+        if (evaluacionRepo.existsByAprendizId(id))
+            throw new ReglaNegocioException("El aprendiz tiene evaluaciones; cámbialo a RETIRADO en lugar de eliminarlo");
+        repo.delete(a);
     }
 
     private void aplicar(Aprendiz a, AprendizRequest r) {
         Ficha ficha = fichaRepo.findById(r.fichaId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Ficha con id " + r.fichaId() + " no encontrada"));
-        a.setDocumento(r.documento());
+        a.setTipoDocumento(r.tipoDocumento());
+        a.setNumeroDocumento(r.numeroDocumento());
         a.setNombres(r.nombres());
         a.setApellidos(r.apellidos());
-        a.setEmail(r.email());
+        a.setCorreo(r.correo());
         a.setTelefono(r.telefono());
+        a.setFechaNacimiento(r.fechaNacimiento());
         if (r.estado() != null) a.setEstado(r.estado());
         a.setFicha(ficha);
     }

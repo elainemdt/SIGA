@@ -1,4 +1,4 @@
-/* Piezas compartidas por todas las vistas: botones, tarjetas (.content-card), encabezado de página, footer y animación spin. */
+/* Piezas compartidas por todas las vistas: botones, tarjetas (.content-card), encabezado de página, footer, ayuda y animación spin. */
 
 .page-heading {
   display: flex;
@@ -9,49 +9,51 @@
 }
 
 .eyebrow {
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 1.5px;
   font-weight: 800;
-  color: #248b91;
+  color: var(--green-dark);
   margin-bottom: 7px;
 }
 
 .page-heading h1 {
-  font: 800 27px Manrope,sans-serif;
+  font: 800 32px Manrope,sans-serif;
   letter-spacing: -.7px;
-  color: #1a2e46;
+  color: var(--navy);
   margin: 0;
 }
 
 .page-heading p {
-  font-size: 12px;
-  color: #8794a5;
+  font-size: 15.5px;
+  color: var(--muted);
   margin: 7px 0 0;
 }
 
 .primary-button, .secondary-button {
-  height: 39px;
-  padding: 0 15px;
+  height: 44px;
+  padding: 0 18px;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 700;
   white-space: nowrap;
   transition: .15s;
 }
 
+/* Botones de acción / petición (guardar, registrar, calificar...): verde */
 .primary-button {
-  background: #1c5c8e;
+  background: var(--green);
   color: white;
-  border: 1px solid #1c5c8e;
-  box-shadow: 0 3px 8px #1c5c8e20;
+  border: 1px solid var(--green);
+  box-shadow: 0 3px 10px #1a9a5230;
 }
 
 .primary-button:hover {
-  background: #164a74;
+  background: var(--green-dark);
+  border-color: var(--green-dark);
 }
 
 .primary-button:disabled {
@@ -61,35 +63,35 @@
 
 .secondary-button {
   background: white;
-  color: #42566f;
-  border: 1px solid #dce4ec;
+  color: var(--blue);
+  border: 1px solid #c3d9ec;
 }
 
 .secondary-button:hover {
-  background: #f6f9fc;
+  background: var(--blue-soft);
 }
 
 .content-card {
   background: white;
-  border: 1px solid #e8edf3;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 3px 14px #1b35500a;
+  box-shadow: 0 3px 14px #0f3a5f0d;
   overflow: hidden;
 }
 
 .icon-button {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border: 1px solid #e1e7ee;
+  border: 1px solid #d3e1ec;
   border-radius: 7px;
   background: white;
-  color: #6f8094;
+  color: var(--blue);
 }
 
 .icon-button:hover {
-  background: #f3f7fa;
+  background: var(--blue-soft);
 }
 
 .spin {
@@ -103,12 +105,94 @@
 }
 
 .footer {
-  padding: 17px 38px;
-  border-top: 1px solid #e8edf3;
-  color: #a0aab7;
-  font-size: 10px;
+  padding: 18px 170px 18px 38px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
   display: flex;
   justify-content: space-between;
+}
+
+/* ── Ayuda: botón flotante (fuera del menú) ─────────────── */
+.help-float {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.help-button {
+  height: 48px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--blue);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px #1d6aa84d;
+  transition: .15s;
+}
+
+.help-button:hover {
+  background: var(--navy);
+}
+
+.help-popover {
+  width: 320px;
+  max-width: calc(100vw - 48px);
+  background: white;
+  border: 1px solid #c3d9ec;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px #0f3a5f2e;
+  padding: 16px 40px 16px 16px;
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  position: relative;
+}
+
+.help-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  display: grid;
+  place-items: center;
+}
+
+.help-popover b {
+  display: block;
+  font-size: 16px;
+  color: var(--navy);
+}
+
+.help-popover span {
+  display: block;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+.help-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 4px;
+  display: grid;
 }
 
 @media (max-width: 760px) {
@@ -117,14 +201,293 @@
     flex-direction: column;
   }
   .page-heading h1 {
-    font-size: 23px;
+    font-size: 26px;
   }
   .page-heading>.primary-button, .page-heading>.secondary-button {
     align-self: flex-start;
   }
   .footer {
-    padding: 15px 16px;
+    padding: 15px 70px 15px 16px;
     gap: 8px;
-    font-size: 9px;
+    font-size: 12.5px;
+  }
+  .help-float {
+    right: 14px;
+    bottom: 14px;
+  }
+  .help-button span {
+    display: none;
+  }
+  .help-button {
+    padding: 0;
+    width: 48px;
+    justify-content: center;
+  }
+  .page-heading>.primary-button, .page-heading>.secondary-button {
+    align-self: stretch;
+  }
+  .page-heading h1 {
+    overflow-wrap: anywhere;
+  }
+  .footer {
+    flex-direction: column;
   }
 }
+
+
+/* ─────────────────────────────────────────────
+   MÓDULO ACERCA DE SIGA
+   Estilos exclusivos de esta vista
+───────────────────────────────────────────── */
+
+.acerca-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Presentación del sistema */
+
+.acerca-presentacion {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 20px;
+  background: #f0f7fc;
+  border: 1px solid #dceaf4;
+  border-radius: 10px;
+}
+
+.acerca-logo {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--blue);
+  border-radius: 12px;
+}
+
+.acerca-presentacion h2 {
+  color: var(--navy);
+  font-size: 25px;
+  margin: 0 0 5px;
+}
+
+.acerca-presentacion p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.about-text {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+
+/* Datos del proyecto */
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.detail-item span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.detail-item b {
+  color: var(--navy);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Módulos del sistema */
+
+.acerca-modulos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.acerca-modulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.acerca-modulo-numero,
+.acerca-capa-numero {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.acerca-modulo b,
+.acerca-capa b {
+  display: block;
+  color: var(--navy);
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.acerca-modulo p,
+.acerca-capa p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Tecnologías */
+
+.acerca-tecnologias {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.acerca-tecnologia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  min-width: 0;
+}
+
+.acerca-tecnologia-icono {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-radius: 9px;
+}
+
+.acerca-tecnologia b {
+  display: block;
+  color: var(--navy);
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+
+.acerca-tecnologia p {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Arquitectura */
+
+.acerca-arquitectura {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acerca-capa {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+/* Información del prototipo */
+
+.acerca-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: #f0f7fc;
+  border: 1px solid #dceaf4;
+  border-radius: 9px;
+  color: var(--blue);
+}
+
+.acerca-nota svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.acerca-nota p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Pie del módulo */
+
+.acerca-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.acerca-final b {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+/* Adaptación a celulares */
+
+@media (max-width: 760px) {
+  .detail-grid,
+  .acerca-modulos,
+  .acerca-tecnologias {
+    grid-template-columns: 1fr;
+  }
+
+  .acerca-presentacion {
+    padding: 15px;
+  }
+
+  .acerca-logo {
+    width: 55px;
+    height: 55px;
+  }
+}
+

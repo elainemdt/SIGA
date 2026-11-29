@@ -1,92 +1,259 @@
-/* Barra superior (Navbar.jsx): breadcrumb, indicador de conexión, avatar y botón de menú móvil. */
+/* Barra superior (Navbar.jsx): marca, botones del menú con ícono arriba y texto abajo, menú "Más" y estado de conexión. */
 
 .topbar {
-  height: 67px;
+  min-height: 78px;
   background: #fff;
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 18px #0f3a5f10;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 38px;
+  gap: 22px;
+  padding: 0 28px;
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 40;
 }
 
-.breadcrumb {
+.brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  color: #9aa6b5;
-  font-size: 12px;
+  gap: 12px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
-.breadcrumb span {
-  color: #34465d;
+.brand-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--navy);
+  display: grid;
+  place-items: center;
+  color: #8fe0b2;
+}
+
+.brand strong {
+  font: 800 23px Manrope,sans-serif;
+  letter-spacing: 1.2px;
+  display: block;
+  color: var(--navy);
+  line-height: 1.1;
+}
+
+.brand span {
+  font-size: 13px;
+  color: var(--muted);
+  display: block;
+  margin-top: 2px;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.topnav-item {
+  min-width: 88px;
+  padding: 9px 12px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #3b5470;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: .15s;
+  white-space: nowrap;
+}
+
+.topnav-item span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.1;
+}
+
+.topnav-item:hover {
+  background: #f0f6fb;
+  color: var(--blue);
+}
+
+.topnav-item.active {
+  background: var(--blue-soft);
+  color: var(--blue);
   font-weight: 700;
+  box-shadow: inset 0 -3px var(--green);
+}
+
+.more-wrap {
+  position: relative;
+}
+
+.chev-open {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 210px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 40px #0f3a5f2b;
+  padding: 8px;
+  z-index: 50;
+}
+
+.dropdown-item {
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #1f3347;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.dropdown-item:hover, .dropdown-item.active {
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 
 .topbar-right {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #7c8b9e;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 .connection-dot {
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #25ad7a;
-  box-shadow: 0 0 0 3px #e4f6ee;
+  background: var(--green);
+  box-shadow: 0 0 0 4px var(--green-soft);
 }
 
-.avatar {
-  margin-left: 9px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #e7eff8;
-  color: #245b91;
-  font-weight: 800;
+@media (max-width: 1280px) {
+  .connection-text {
+    display: none;
+  }
 }
+
+/* Orden en escritorio: marca · menú · conexión (el botón hamburguesa está oculto) */
+.brand { order: 0; }
+.topnav { order: 1; }
+.topbar-right { order: 2; }
+.menu-toggle { order: 3; display: none; }
+.extra-movil { display: none; }
 
 .menu-toggle {
-  display: none;
-  border: 0;
-  background: none;
-  color: #253c57;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 1px solid #d3e1ec;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  place-items: center;
+}
+
+.menu-toggle:hover {
+  background: var(--blue-soft);
 }
 
 @media (max-width: 1050px) {
   .topbar {
-    padding: 0 25px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    gap: 8px 14px;
+    min-height: 66px;
   }
+  .brand { order: 0; }
+  .topbar-right { order: 1; margin-left: auto; }
+  .menu-toggle { order: 2; display: grid; }
+
+  /* Menú móvil: oculto hasta pulsar la hamburguesa; al abrirlo, cada botón queda separado en su propia casilla */
+  .topnav {
+    order: 3;
+    flex: 1 1 100%;
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 12px 0 8px;
+    border-top: 1px solid var(--line);
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+  }
+  .topnav.open { display: grid; }
+
+  .topnav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 1px solid var(--line);
+    background: #f8fbfd;
+    text-align: left;
+  }
+  .topnav-item.active {
+    border-color: var(--blue);
+    box-shadow: inset 4px 0 var(--green);
+  }
+
+  /* "Más" ya no hace falta: sus opciones salen como botones normales */
+  .more-wrap { display: none; }
+  .extra-movil { display: flex; }
 }
 
 @media (max-width: 760px) {
   .topbar {
-    height: 60px;
-    padding: 0 16px;
-    justify-content: flex-start;
-    gap: 12px;
+    padding: 8px 14px;
   }
-  .menu-toggle {
-    display: block;
-    padding: 5px;
+  .brand span {
+    display: none;
   }
-  .topbar-right {
-    margin-left: auto;
-    font-size: 0;
-    gap: 7px;
+  .brand-mark {
+    width: 40px;
+    height: 40px;
   }
-  .topbar-right .avatar {
-    font-size: 12px;
+  .brand strong {
+    font-size: 20px;
   }
-  .breadcrumb {
-    font-size: 11px;
+  .topnav {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .topnav {
+    grid-template-columns: 1fr;
+  }
+  .connection-text {
+    display: none;
   }
 }

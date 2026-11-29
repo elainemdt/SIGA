@@ -10,7 +10,6 @@ import './index.css';              // fuente, variables y reset (siempre primero
 import './styles/global.css';      // botones, tarjetas, encabezado de página, footer
 import './App.css';                // layout general
 import './styles/Navbar.css';
-import './styles/Sidebar.css';
 import './styles/Dashboard.css';
 import './styles/Tablas.css';
 import './styles/Formularios.css';

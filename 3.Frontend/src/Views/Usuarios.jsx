@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // Usuarios.jsx · Módulo de gestión de usuarios (/api/usuarios).
 // Campos alineados con el modelo Usuario del backend:
-// nombres, apellidos, email, tipoDocumento, numeroDocumento, telefono, estado.
+// id, nombres, apellidos, correo, tipoDocumento, numeroDocumento, telefono, estado.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -9,30 +9,32 @@ import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
 import Formulario, { Detalle } from '../Components/Formulario';
 import { usuarioService } from '../Services/usuarioService';
+import { TIPOS_DOCUMENTO } from '../Utils/catalogos';
 
-const VACIO = { nombres: '', apellidos: '', email: '', tipoDocumento: 'CC', numeroDocumento: '', telefono: '', estado: 'ACTIVO' };
+const VACIO = { nombres: '', apellidos: '', correo: '', tipoDocumento: 'CC', numeroDocumento: '', telefono: '', estado: 'ACTIVO' };
 
 const CAMPOS = [
   { nombre: 'nombres', etiqueta: 'Nombres', tipo: 'text', requerido: true },
   { nombre: 'apellidos', etiqueta: 'Apellidos', tipo: 'text', requerido: true },
-  { nombre: 'email', etiqueta: 'Correo electrónico', tipo: 'email', requerido: true },
-  { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel' },
-  { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', tipo: 'select', requerido: true, opciones: ['CC', 'TI', 'CE', 'PASAPORTE'] },
+  { nombre: 'correo', etiqueta: 'Correo electrónico', tipo: 'email', requerido: true },
+  { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', tipo: 'select', requerido: true, opciones: TIPOS_DOCUMENTO },
   { nombre: 'numeroDocumento', etiqueta: 'Número de documento', tipo: 'text', requerido: true },
+  { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', requerido: true },
   { nombre: 'estado', etiqueta: 'Estado', tipo: 'select', requerido: true, opciones: ['ACTIVO', 'INACTIVO'] }
 ];
 
 const COLUMNAS = [
+  { clave: 'id', etiqueta: 'ID' },
   { clave: 'nombres', etiqueta: 'Nombres' },
   { clave: 'apellidos', etiqueta: 'Apellidos' },
-  { clave: 'email', etiqueta: 'Correo' },
+  { clave: 'correo', etiqueta: 'Correo' },
   { clave: 'documento', etiqueta: 'Documento', render: u => `${u.tipoDocumento} ${u.numeroDocumento}` },
   { clave: 'telefono', etiqueta: 'Teléfono' },
   { clave: 'estado', etiqueta: 'Estado', tipo: 'estado' }
 ];
 
 const aFormulario = (u) => ({
-  nombres: u.nombres || '', apellidos: u.apellidos || '', email: u.email || '',
+  nombres: u.nombres || '', apellidos: u.apellidos || '', correo: u.correo || '',
   tipoDocumento: u.tipoDocumento || 'CC', numeroDocumento: u.numeroDocumento || '',
   telefono: u.telefono || '', estado: u.estado || 'ACTIVO'
 });

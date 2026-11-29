@@ -10,6 +10,9 @@ import java.util.List;
 
 public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
     List<Evaluacion> findByAprendizId(Long aprendizId);
+    boolean existsByAprendizId(Long aprendizId);
+    boolean existsByCompetenciaId(Long competenciaId);
+    boolean existsByInstructorId(Long instructorId);
     boolean existsByAprendizIdAndCompetenciaId(Long aprendizId, Long competenciaId);
     boolean existsByAprendizIdAndCompetenciaIdAndIdNot(Long aprendizId, Long competenciaId, Long id);
     long countByCalificacionGreaterThanEqual(BigDecimal valor);
@@ -19,8 +22,8 @@ public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
     @Query("select avg(e.calificacion) from Evaluacion e")
     Double promedioGeneral();
 
-    @Query("select new com.sena.sistema_aprendices.dto.PromedioPorFicha(f.numero, f.programa, avg(e.calificacion), count(e)) " +
+    @Query("select new com.sena.sistema_aprendices.dto.PromedioPorFicha(f.numeroFicha, f.programa, avg(e.calificacion), count(e)) " +
            "from Ficha f left join Aprendiz a on a.ficha = f left join Evaluacion e on e.aprendiz = a " +
-           "group by f.numero, f.programa order by f.numero")
+           "group by f.numeroFicha, f.programa order by f.numeroFicha")
     List<PromedioPorFicha> promedioPorFicha();
 }

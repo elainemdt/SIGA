@@ -4,7 +4,6 @@ import com.sena.sistema_aprendices.dto.EvaluacionRequest;
 import com.sena.sistema_aprendices.model.Evaluacion;
 import com.sena.sistema_aprendices.service.EvaluacionService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +11,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/evaluaciones")
-@RequiredArgsConstructor
 public class EvaluacionController {
 
     private final EvaluacionService service;
+
+    // Constructor para inyectar las dependencias de Spring.
+    public EvaluacionController(EvaluacionService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Evaluacion> listar() {
