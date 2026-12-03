@@ -91,4 +91,13 @@ public class Evaluacion {
     public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
+
+    // Resultado calculado según la escala definida en la guía (3.0 es aprobatoria).
+    @Transient
+    public String getResultado() {
+        if (this.calificacion == null) return null;
+        return this.calificacion.compareTo(new BigDecimal("3.0")) >= 0
+                ? "Aprobado"
+                : "No aprobado";
+    }
 }

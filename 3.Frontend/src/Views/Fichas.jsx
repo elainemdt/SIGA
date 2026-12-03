@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle, ListaRelacionada } from '../Components/Formulario';
+import Formulario, { ConfirmacionEliminar, Detalle, ListaRelacionada } from '../Components/Formulario';
 import { fichaService } from '../Services/fichaService';
 import { instructorService } from '../Services/instructorService';
 import { competenciaService } from '../Services/competenciaService';
@@ -51,6 +51,7 @@ export default function Fichas({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [confirmacion, setConfirmacion] = useState(null);
   const [aprendicesFicha, setAprendicesFicha] = useState([]);
   const [cargandoAprendices, setCargandoAprendices] = useState(false);
 
@@ -71,8 +72,8 @@ export default function Fichas({ notificar }) {
 
   // Función (y no arreglo) porque la fecha de finalización depende de la fecha de inicio.
   const campos = (form) => [
-    { nombre: 'numeroFicha', etiqueta: 'Número de ficha', tipo: 'text', requerido: true },
-    { nombre: 'programa', etiqueta: 'Programa de formación', tipo: 'text', requerido: true },
+    { nombre: 'numeroFicha', etiqueta: 'Número de ficha', tipo: 'text', requerido: true, inputMode: 'numeric', maxLength: 20 },
+    { nombre: 'programa', etiqueta: 'Programa de formación', tipo: 'text', requerido: true, maxLength: 150, placeholder: 'Ej. Análisis y Desarrollo de Software', ayuda: 'Solo letras y espacios.' },
     { nombre: 'fechaInicio', etiqueta: 'Fecha de inicio', tipo: 'date', requerido: true },
     { nombre: 'fechaFin', etiqueta: 'Fecha de finalización', tipo: 'date', requerido: true, min: form.fechaInicio || undefined,
       ayuda: 'No puede ser anterior a la fecha de inicio.' },
@@ -96,13 +97,21 @@ export default function Fichas({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
-  const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "${item.numeroFicha}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await fichaService.eliminar(item.id);
-      notificar('success', 'Registro eliminado correctamente.');
-      await cargar();
-    } catch (error) { notificar('error', error.message); }
+  const eliminar = (item) => {
+    setConfirmacion({
+      mensaje: `¿Deseas eliminar "${item.numeroFicha}"? Esta acción no se puede deshacer.`,
+      ejecutar: async () => {
+        try {
+          await fichaService.eliminar(item.id);
+          setConfirmacion(null);
+          notificar('success', 'Registro eliminado correctamente.');
+          await cargar();
+        } catch (error) {
+          setConfirmacion(null);
+          notificar('error', error.message);
+        }
+      }
+    });
   };
 
   // Detalle + consulta de los aprendices asociados a la ficha.
@@ -130,7 +139,7 @@ export default function Fichas({ notificar }) {
       {formulario && (
         <Formulario nombre="ficha" editando={!!formulario.editando} campos={campos}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
-          onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
+          onGuardar={guardar} notificar={notificar} onCerrar={() => setFormulario(null)}/>
       )}
       {detalle && (
         <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}>
@@ -138,6 +147,7 @@ export default function Fichas({ notificar }) {
             items={aprendicesFicha.map(a => ({ clave: a.id, titulo: nombreCompleto(a), detalle: `${a.tipoDocumento || 'CC'} ${a.numeroDocumento} · ${a.estado}` }))}/>
         </Detalle>
       )}
+      {confirmacion && <ConfirmacionEliminar mensaje={confirmacion.mensaje} onConfirmar={confirmacion.ejecutar} onCancelar={() => setConfirmacion(null)}/>}
     </section>
   );
 }

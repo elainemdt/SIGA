@@ -2,7 +2,7 @@
 -- BASE DE DATOS: SISTEMA INTEGRAL DE APRENDICES (SIGA)
 -- ==========================================
 
-DROP DATABASE IF EXISTS bd_sistema_aprendices;
+drop database bd_sistema_aprendices;
 
 CREATE DATABASE IF NOT EXISTS bd_sistema_aprendices
     CHARACTER SET utf8mb4
@@ -33,20 +33,21 @@ CREATE TABLE IF NOT EXISTS usuarios (
 -- ==========================================
 
 CREATE TABLE IF NOT EXISTS instructores (
-    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
-    tipo_documento   ENUM('CC','TI','CE','PPT','PA','RC','OTRO','PASAPORTE') NOT NULL DEFAULT 'CC',
-    numero_documento VARCHAR(20)  NOT NULL,
-    nombres      VARCHAR(100) NOT NULL,
-    apellidos    VARCHAR(100) NOT NULL,
-    correo        VARCHAR(120) NOT NULL,
-    telefono     VARCHAR(20)  NULL,
-    especialidad VARCHAR(120) NULL,
-    estado       ENUM('ACTIVO','INACTIVO') NOT NULL DEFAULT 'ACTIVO',
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    numero_documento VARCHAR(10) NOT NULL,
+    nombres          VARCHAR(100) NOT NULL,
+    apellidos        VARCHAR(100) NOT NULL,
+    correo           VARCHAR(120) NOT NULL,
+    telefono         VARCHAR(10) NOT NULL,
+    especialidad     VARCHAR(120) NOT NULL,
+    estado           ENUM('ACTIVO','INACTIVO') NOT NULL DEFAULT 'ACTIVO',
 
     CONSTRAINT uq_instructores_documento UNIQUE (numero_documento),
-    CONSTRAINT uq_instructores_correo UNIQUE (correo)
+    CONSTRAINT uq_instructores_correo UNIQUE (correo),
+    CONSTRAINT chk_instructores_documento CHECK (numero_documento REGEXP '^[0-9]{6,10}$'),
+    CONSTRAINT chk_instructores_telefono CHECK (telefono REGEXP '^[0-9]{7,10}$'),
+    CONSTRAINT chk_instructores_especialidad CHECK (TRIM(especialidad) <> '')
 ) ENGINE=InnoDB;
-
 -- ==========================================
 -- 3. TABLA FICHAS              (model.Ficha)
 --    Se crea después de instructores porque
@@ -107,7 +108,7 @@ CREATE TABLE IF NOT EXISTS competencias (
     id          BIGINT AUTO_INCREMENT PRIMARY KEY,
     codigo      VARCHAR(30)  NOT NULL,
     nombre      VARCHAR(200) NOT NULL,
-    descripcion VARCHAR(500) NULL,
+    descripcion VARCHAR(500) NOT NULL,
     duracion_horas       INT          NOT NULL,
     estado      ENUM('ACTIVA','INACTIVA') NOT NULL DEFAULT 'ACTIVA',
 
@@ -127,6 +128,7 @@ CREATE TABLE IF NOT EXISTS ficha_competencia (
     competencia_id BIGINT NOT NULL,
 
     PRIMARY KEY (ficha_id, competencia_id),
+    INDEX idx_fc_competencia (competencia_id),
 
     CONSTRAINT fk_fc_ficha
         FOREIGN KEY (ficha_id)
@@ -139,7 +141,8 @@ CREATE TABLE IF NOT EXISTS ficha_competencia (
         REFERENCES competencias(id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- ==========================================
 -- 7. TABLA EVALUACIONES        (model.Evaluacion)
@@ -190,22 +193,22 @@ CREATE TABLE IF NOT EXISTS evaluaciones (
 -- ==========================================
 
 -- 1. REGISTRO DE USUARIOS
-INSERT INTO usuarios
+INSERT IGNORE INTO usuarios
 (id, nombres, apellidos, correo, tipo_documento, numero_documento, telefono, estado)
 VALUES
 (1, 'Mariana Isabel', 'Escobar Villa', 'mariana.escobar@gmail.com', 'CC', '1093456781', '3114567801', 'ACTIVO'),
 (2, 'Julián Andres', 'Restrepo Arias', 'julian.restrepo@gmail.com', 'CC', '1093456782', '3114567802', 'INACTIVO');
 
 -- 2. REGISTRO DE INSTRUCTORES
-INSERT INTO instructores
-(id, tipo_documento, numero_documento, nombres, apellidos, correo, telefono, especialidad, estado)
+INSERT IGNORE INTO instructores
+(id, numero_documento, nombres, apellidos, correo, telefono, especialidad, estado)
 VALUES
-(1, 'CC', '10098765', 'Jorge Enrique', 'Ocampo Restrepo', 'jorge.ocampo@gmail.com', '3126543201', 'Desarrollo de software', 'ACTIVO'),
-(2, 'CC', '42012345', 'Luciana Isabel', 'Giraldo Marín', 'luciana.giraldo@gmail.com', '3126543202', 'Bases de datos', 'ACTIVO');
+(1, '10098765', 'Jorge Enrique', 'Ocampo Restrepo', 'jorge.ocampo@gmail.com', '3126543201', 'Desarrollo de software', 'ACTIVO'),
+(2, '42012345', 'Luciana Isabel', 'Giraldo Marín', 'luciana.giraldo@gmail.com', '3126543202', 'Bases de datos', 'ACTIVO');
 
 
 -- 3. REGISTRO DE COMPETENCIAS
-INSERT INTO competencias
+INSERT IGNORE INTO competencias
 (id, codigo, nombre, descripcion, duracion_horas, estado)
 VALUES
 (1, '220501007', 'Levantar los requisitos del sistema', 'Recolección y análisis de requisitos del cliente.', 160, 'ACTIVA'),
@@ -214,7 +217,7 @@ VALUES
 
 
 -- 4. REGISTRO DE FICHAS
-INSERT INTO fichas
+INSERT IGNORE INTO fichas
 (id, numero_ficha, programa, fecha_inicio, fecha_fin, jornada, estado, instructor_lider_id)
 VALUES
 (1, '3150001', 'Análisis y Desarrollo de Software', '2026-02-09', '2027-08-09', 'DIURNA', 'ACTIVA', 1),
@@ -222,7 +225,7 @@ VALUES
 
 
 -- 5. RELACIÓN ENTRE FICHAS Y COMPETENCIAS
-INSERT INTO ficha_competencia
+INSERT IGNORE INTO ficha_competencia
 (ficha_id, competencia_id)
 VALUES
 (1, 1),
@@ -233,7 +236,7 @@ VALUES
 
 
 -- 6. REGISTRO DE APRENDICES
-INSERT INTO aprendices
+INSERT IGNORE INTO aprendices
 (id, tipo_documento, numero_documento, nombres, apellidos, correo, telefono, fecha_nacimiento, estado, ficha_id)
 VALUES
 (1, 'CC', '1088001001', 'Santiago Andres', 'Henao Cardona', 'santiago.henao@gmail.com', '3201230001', '2001-04-12', 'ACTIVO', 1),
@@ -243,7 +246,7 @@ VALUES
 
 
 -- 7. REGISTRO DE EVALUACIONES
-INSERT INTO evaluaciones
+INSERT IGNORE INTO evaluaciones
 (aprendiz_id, competencia_id, instructor_id, calificacion, observaciones, fecha)
 VALUES
 (1, 2, 1, 4.6, 'Diseña correctamente las relaciones de datos.', '2026-06-15'),

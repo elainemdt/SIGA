@@ -21,12 +21,13 @@ public class Competencia {
     @Column(nullable = false, length = 200)
     private String nombre;
 
+    @NotBlank(message = "La descripción es obligatoria")
     @Size(max = 500, message = "La descripción admite máximo 500 caracteres")
     @Column(length = 500)
     private String descripcion;
 
     @NotNull(message = "Las horas son obligatorias")
-    @Min(value = 1, message = "Las horas deben ser mayores a 0")
+    @Min(value = 1, message = "La duración debe ser mayor que cero")
     @Column(nullable = false)
     private Integer duracionHoras;
 

@@ -23,8 +23,8 @@ SET SQL_SAFE_UPDATES = 0;
 INSERT INTO usuarios (nombres, apellidos, correo, tipo_documento, numero_documento, telefono, estado)
 VALUES ('Sebastián Andres', 'Aguirre Londoño', 'sebastian.aguirre@gmail.com', 'CC', '1090123456', '3151234567', 'ACTIVO');
 
-INSERT INTO instructores (tipo_documento, numero_documento, nombres, apellidos, correo, telefono, especialidad, estado)
-VALUES ('CC', '71234567', 'Mauricio', 'Duque Arango', 'mauricio.duque@gmail.com', '3169876543', 'Redes y seguridad', 'ACTIVO');
+INSERT INTO instructores (numero_documento, nombres, apellidos, correo, telefono, especialidad, estado)
+VALUES ('71234567', 'Mauricio', 'Duque Arango', 'mauricio.duque@gmail.com', '3169876543', 'Redes y seguridad', 'ACTIVO');
 
 INSERT INTO competencias (codigo, nombre, descripcion, duracion_horas, estado)
 VALUES ('220501099', 'Documentar el sistema', 'Manuales técnicos y de usuario.', 80, 'ACTIVA');
@@ -96,8 +96,8 @@ SET SQL_SAFE_UPDATES = 1;
 -- ---------- Errores esperados (descomenta SOLO una línea cada vez) ----------
 
 -- Correo repetido en instructores (UNIQUE):
--- INSERT INTO instructores (tipo_documento, numero_documento, nombres, apellidos, correo, estado)
--- VALUES ('CC', '99999999', 'Prueba', 'Duplicado', 'jorge.ocampo@gmail.com', 'ACTIVO');
+-- INSERT INTO instructores (numero_documento, nombres, apellidos, correo, estado)
+-- VALUES ('99999999', 'Prueba', 'Duplicado', 'jorge.ocampo@gmail.com', 'ACTIVO');
 
 -- Nota fuera de rango (CHECK 0.0 a 5.0):
 -- UPDATE evaluaciones SET calificacion = 5.5 WHERE id = 1;

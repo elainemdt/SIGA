@@ -12,6 +12,7 @@ C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\dto\FichaRequest.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\dto\PromedioPorFicha.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\dto\ResumenDashboard.java
+C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\dto\ResumenEvaluaciones.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\exception\DuplicadoException.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\exception\GlobalExceptionHandler.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\exception\RecursoNoEncontradoException.java
@@ -42,3 +43,4 @@ C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\service\InstructorService.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\service\UsuarioService.java
 C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\Sistema_aprendices.java
+C:\Users\Elaine Marquez\Spring\Sistema_Integral_Aprendices-(SIGA)\2.Backend\src\main\java\com\sena\sistema_aprendices\validation\Validaciones.java

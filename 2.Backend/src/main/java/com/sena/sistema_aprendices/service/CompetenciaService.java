@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import com.sena.sistema_aprendices.validation.Validaciones;
 
 @Service
 @Transactional
@@ -37,6 +38,8 @@ public class CompetenciaService {
     }
 
     public Competencia crear(Competencia c) {
+        Validaciones.competencia(c.getCodigo(), c.getDuracionHoras());
+        Validaciones.nombreCompetencia(c.getNombre());
         if (repo.existsByCodigo(c.getCodigo()))
             throw new DuplicadoException("Ya existe una competencia con el código " + c.getCodigo());
         c.setId(null);
@@ -44,6 +47,8 @@ public class CompetenciaService {
     }
 
     public Competencia actualizar(Long id, Competencia datos) {
+        Validaciones.competencia(datos.getCodigo(), datos.getDuracionHoras());
+        Validaciones.nombreCompetencia(datos.getNombre());
         Competencia c = obtener(id);
         if (repo.existsByCodigoAndIdNot(datos.getCodigo(), id))
             throw new DuplicadoException("Ya existe una competencia con el código " + datos.getCodigo());

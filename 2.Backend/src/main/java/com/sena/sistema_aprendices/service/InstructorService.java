@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import com.sena.sistema_aprendices.validation.Validaciones;
 
 @Service
 @Transactional
@@ -37,6 +38,8 @@ public class InstructorService {
     }
 
     public Instructor crear(Instructor i) {
+        Validaciones.documentoInstructor(i.getNumeroDocumento());
+        Validaciones.personaSinDocumento(i.getNombres(), i.getApellidos(), i.getTelefono());
         if (repo.existsByNumeroDocumento(i.getNumeroDocumento()))
             throw new DuplicadoException("Ya existe un instructor con el documento " + i.getNumeroDocumento());
         i.setId(null);
@@ -44,10 +47,11 @@ public class InstructorService {
     }
 
     public Instructor actualizar(Long id, Instructor datos) {
+        Validaciones.documentoInstructor(datos.getNumeroDocumento());
+        Validaciones.personaSinDocumento(datos.getNombres(), datos.getApellidos(), datos.getTelefono());
         Instructor i = obtener(id);
         if (repo.existsByNumeroDocumentoAndIdNot(datos.getNumeroDocumento(), id))
             throw new DuplicadoException("Ya existe un instructor con el documento " + datos.getNumeroDocumento());
-        i.setTipoDocumento(datos.getTipoDocumento());
         i.setNumeroDocumento(datos.getNumeroDocumento());
         i.setNombres(datos.getNombres());
         i.setApellidos(datos.getApellidos());

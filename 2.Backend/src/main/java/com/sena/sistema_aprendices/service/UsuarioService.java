@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import com.sena.sistema_aprendices.validation.Validaciones;
 
 @Service
 @Transactional
@@ -31,6 +32,7 @@ public class UsuarioService {
     }
 
     public Usuario crear(Usuario u) {
+        Validaciones.persona(u.getTipoDocumento(), u.getNumeroDocumento(), u.getNombres(), u.getApellidos(), u.getTelefono());
         if (repo.existsByCorreo(u.getCorreo()))
             throw new DuplicadoException("Ya existe un usuario con el correo " + u.getCorreo());
         if (repo.existsByNumeroDocumento(u.getNumeroDocumento()))
@@ -40,6 +42,7 @@ public class UsuarioService {
     }
 
     public Usuario actualizar(Long id, Usuario datos) {
+        Validaciones.persona(datos.getTipoDocumento(), datos.getNumeroDocumento(), datos.getNombres(), datos.getApellidos(), datos.getTelefono());
         Usuario u = obtener(id);
         if (repo.existsByCorreoAndIdNot(datos.getCorreo(), id))
             throw new DuplicadoException("Ya existe un usuario con el correo " + datos.getCorreo());

@@ -7,14 +7,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle, ListaRelacionada } from '../Components/Formulario';
+import Formulario, { ConfirmacionEliminar, Detalle, ListaRelacionada } from '../Components/Formulario';
 import { competenciaService } from '../Services/competenciaService';
 import { fichaService } from '../Services/fichaService';
 
 const VACIO = { codigo: '', nombre: '', descripcion: '', duracionHoras: '', estado: 'ACTIVA' };
 
 const CAMPOS = [
-  { nombre: 'codigo', etiqueta: 'Código', tipo: 'text', requerido: true },
+  { nombre: 'codigo', etiqueta: 'Código', tipo: 'text', requerido: true, inputMode: 'numeric', maxLength: 30 },
   { nombre: 'nombre', etiqueta: 'Nombre de la competencia', tipo: 'text', requerido: true },
   { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea', requerido: true },
   { nombre: 'duracionHoras', etiqueta: 'Duración en horas', tipo: 'number', requerido: true, min: 1, step: 1 },
@@ -40,6 +40,7 @@ export default function Competencias({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [confirmacion, setConfirmacion] = useState(null);
   const [fichasRelacionadas, setFichasRelacionadas] = useState([]);
   const [cargandoFichas, setCargandoFichas] = useState(false);
 
@@ -65,13 +66,21 @@ export default function Competencias({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
-  const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "${item.nombre}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await competenciaService.eliminar(item.id);
-      notificar('success', 'Registro eliminado correctamente.');
-      await cargar();
-    } catch (error) { notificar('error', error.message); }
+  const eliminar = (item) => {
+    setConfirmacion({
+      mensaje: `¿Deseas eliminar "${item.nombre}"? Esta acción no se puede deshacer.`,
+      ejecutar: async () => {
+        try {
+          await competenciaService.eliminar(item.id);
+          setConfirmacion(null);
+          notificar('success', 'Registro eliminado correctamente.');
+          await cargar();
+        } catch (error) {
+          setConfirmacion(null);
+          notificar('error', error.message);
+        }
+      }
+    });
   };
 
   // Detalle + consulta de las fichas que tienen asociada esta competencia.
@@ -99,7 +108,7 @@ export default function Competencias({ notificar }) {
       {formulario && (
         <Formulario nombre="competencia" editando={!!formulario.editando} campos={CAMPOS}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
-          onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
+          onGuardar={guardar} notificar={notificar} onCerrar={() => setFormulario(null)}/>
       )}
       {detalle && (
         <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}>
@@ -107,6 +116,7 @@ export default function Competencias({ notificar }) {
             items={fichasRelacionadas.map(f => ({ clave: f.id, titulo: `Ficha ${f.numeroFicha}`, detalle: `${f.programa} · ${f.jornada}` }))}/>
         </Detalle>
       )}
+      {confirmacion && <ConfirmacionEliminar mensaje={confirmacion.mensaje} onConfirmar={confirmacion.ejecutar} onCancelar={() => setConfirmacion(null)}/>}
     </section>
   );
 }

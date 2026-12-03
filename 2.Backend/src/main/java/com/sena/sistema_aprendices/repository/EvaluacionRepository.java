@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
     List<Evaluacion> findByAprendizId(Long aprendizId);
+    List<Evaluacion> findByCompetenciaId(Long competenciaId);
     boolean existsByAprendizId(Long aprendizId);
     boolean existsByCompetenciaId(Long competenciaId);
     boolean existsByInstructorId(Long instructorId);

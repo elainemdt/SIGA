@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle } from '../Components/Formulario';
+import Formulario, { ConfirmacionEliminar, Detalle } from '../Components/Formulario';
 import { usuarioService } from '../Services/usuarioService';
 import { TIPOS_DOCUMENTO } from '../Utils/catalogos';
 
@@ -44,6 +44,7 @@ export default function Usuarios({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null); // null = cerrado | { editando: registro | null }
   const [detalle, setDetalle] = useState(null);
+  const [confirmacion, setConfirmacion] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -67,13 +68,21 @@ export default function Usuarios({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
-  const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "${`${item.nombres} ${item.apellidos}`.trim()}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await usuarioService.eliminar(item.id);
-      notificar('success', 'Registro eliminado correctamente.');
-      await cargar();
-    } catch (error) { notificar('error', error.message); }
+  const eliminar = (item) => {
+    setConfirmacion({
+      mensaje: `¿Deseas eliminar "${`${item.nombres} ${item.apellidos}`.trim()}"? Esta acción no se puede deshacer.`,
+      ejecutar: async () => {
+        try {
+          await usuarioService.eliminar(item.id);
+          setConfirmacion(null);
+          notificar('success', 'Registro eliminado correctamente.');
+          await cargar();
+        } catch (error) {
+          setConfirmacion(null);
+          notificar('error', error.message);
+        }
+      }
+    });
   };
 
   const crear = () => setFormulario({ editando: null });
@@ -89,9 +98,10 @@ export default function Usuarios({ notificar }) {
       {formulario && (
         <Formulario nombre="usuario" editando={!!formulario.editando} campos={CAMPOS}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
-          onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
+          onGuardar={guardar} notificar={notificar} onCerrar={() => setFormulario(null)}/>
       )}
       {detalle && <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}/>}
+      {confirmacion && <ConfirmacionEliminar mensaje={confirmacion.mensaje} onConfirmar={confirmacion.ejecutar} onCancelar={() => setConfirmacion(null)}/>}
     </section>
   );
 }

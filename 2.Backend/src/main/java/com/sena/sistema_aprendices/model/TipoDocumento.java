@@ -5,4 +5,4 @@ package com.sena.sistema_aprendices.model;
  * PPT Permiso por Protección Temporal, PA Pasaporte, RC Registro civil, OTRO cualquier otro.
  * PASAPORTE se conserva solo para no romper registros antiguos de usuarios guardados antes del cambio a PA.
  */
-public enum TipoDocumento { CC, TI, CE, PPT, PA, RC, OTRO, PASAPORTE }
+public enum TipoDocumento { CC, TI, CE, PPT, PA, RC, PEP, CD, SC, OTRO, PASAPORTE }

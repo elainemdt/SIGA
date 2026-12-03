@@ -11,14 +11,9 @@ public class Instructor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "El tipo de documento es obligatorio (CC, TI, CE, PPT, PA, RC u OTRO)")
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private TipoDocumento tipoDocumento;
-
     @NotBlank(message = "El número de documento es obligatorio")
-    @Size(max = 20)
-    @Column(nullable = false, unique = true, length = 20)
+    @Pattern(regexp = "^[0-9]{6,10}$", message = "El documento debe contener entre 6 y 10 números")
+    @Column(nullable = false, unique = true, length = 10)
     private String numeroDocumento;
 
     @NotBlank(message = "Los nombres son obligatorios")
@@ -37,10 +32,12 @@ public class Instructor {
     @Column(nullable = false, length = 120)
     private String correo;
 
-    @Size(max = 20, message = "El teléfono admite máximo 20 caracteres")
-    @Column(length = 20)
+    @NotBlank(message = "El teléfono es obligatorio")
+    @Pattern(regexp = "^[0-9]{7,10}$", message = "El teléfono debe contener entre 7 y 10 números")
+    @Column(nullable = false, length = 10)
     private String telefono;
 
+    @NotBlank(message = "La especialidad es obligatoria")
     @Size(max = 120, message = "La especialidad admite máximo 120 caracteres")
     @Column(length = 120)
     private String especialidad;
@@ -57,14 +54,6 @@ public class Instructor {
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public TipoDocumento getTipoDocumento() {
-        return this.tipoDocumento;
-    }
-
-    public void setTipoDocumento(TipoDocumento tipoDocumento) {
-        this.tipoDocumento = tipoDocumento;
     }
 
     public String getNumeroDocumento() {
@@ -106,6 +95,7 @@ public class Instructor {
     public void setTelefono(String telefono) {
         this.telefono = telefono;
     }
+
 
     public String getEspecialidad() {
         return this.especialidad;

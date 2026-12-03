@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import com.sena.sistema_aprendices.validation.Validaciones;
 
 @Service
 @Transactional
@@ -44,6 +45,13 @@ public class EvaluacionService {
     }
 
     @Transactional(readOnly = true)
+    public List<Evaluacion> listarPorCompetencia(Long competenciaId) {
+        if (!competenciaRepo.existsById(competenciaId))
+            throw new RecursoNoEncontradoException("Competencia con id " + competenciaId + " no encontrada");
+        return repo.findByCompetenciaId(competenciaId);
+    }
+
+    @Transactional(readOnly = true)
     public Evaluacion obtener(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Evaluación con id " + id + " no encontrada"));
@@ -66,6 +74,7 @@ public class EvaluacionService {
     }
 
     private void aplicar(Evaluacion e, EvaluacionRequest r, Long idActual) {
+        if (r.fecha() != null) Validaciones.fecha(r.fecha(), "La fecha de evaluación");
         // Regla de negocio: calificación entre 0.0 y 5.0
         if (r.calificacion().compareTo(MIN) < 0 || r.calificacion().compareTo(MAX) > 0)
             throw new ReglaNegocioException("La calificación debe estar entre 0.0 y 5.0");

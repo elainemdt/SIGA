@@ -23,6 +23,11 @@ public class DashboardController {
         return service.resumen();
     }
 
+    @GetMapping("/evaluaciones")
+    public ResumenEvaluaciones resumenEvaluaciones() {
+        return service.resumenEvaluaciones();
+    }
+
     @GetMapping("/aprendices-por-ficha")
     public List<AprendicesPorFicha> aprendicesPorFicha() {
         return service.aprendicesPorFicha();

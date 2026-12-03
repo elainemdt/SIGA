@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.sena.sistema_aprendices.validation.Validaciones;
 
 @Service
 @Transactional
@@ -40,6 +41,8 @@ public class FichaService {
     }
 
     public Ficha crear(FichaRequest r) {
+        Validaciones.ficha(r.numeroFicha());
+        Validaciones.programa(r.programa());
         if (repo.existsByNumeroFicha(r.numeroFicha()))
             throw new DuplicadoException("Ya existe la ficha " + r.numeroFicha());
         Ficha f = new Ficha();
@@ -48,6 +51,8 @@ public class FichaService {
     }
 
     public Ficha actualizar(Long id, FichaRequest r) {
+        Validaciones.ficha(r.numeroFicha());
+        Validaciones.programa(r.programa());
         Ficha f = obtener(id);
         if (repo.existsByNumeroFichaAndIdNot(r.numeroFicha(), id))
             throw new DuplicadoException("Ya existe la ficha " + r.numeroFicha());
@@ -63,8 +68,7 @@ public class FichaService {
     }
 
     private void aplicar(Ficha f, FichaRequest r) {
-        if (r.fechaFin().isBefore(r.fechaInicio()))
-            throw new ReglaNegocioException("La fecha de finalización no puede ser anterior a la fecha de inicio");
+        Validaciones.rango(r.fechaInicio(), r.fechaFin());
         Instructor instructor = instructorRepo.findById(r.instructorId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Instructor con id " + r.instructorId() + " no encontrado"));
         Set<Competencia> competencias = new HashSet<>();

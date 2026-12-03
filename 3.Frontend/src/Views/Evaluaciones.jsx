@@ -19,7 +19,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle } from '../Components/Formulario';
+import Formulario, { ConfirmacionEliminar, Detalle } from '../Components/Formulario';
 import { evaluacionService } from '../Services/evaluacionService';
 import { fichaService } from '../Services/fichaService';
 import { instructorService } from '../Services/instructorService';
@@ -74,6 +74,7 @@ export default function Evaluaciones({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [confirmacion, setConfirmacion] = useState(null);
   const [filtroAprendiz, setFiltroAprendiz] = useState('');
   const [filtroCompetencia, setFiltroCompetencia] = useState('');
   const fichaPedida = useRef(null); // evita mostrar la respuesta de una ficha anterior si el usuario cambia rápido
@@ -170,13 +171,21 @@ export default function Evaluaciones({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
-  const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "la evaluación de ${nombre(item.aprendiz) || `#${item.id}`}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await evaluacionService.eliminar(item.id);
-      notificar('success', 'Registro eliminado correctamente.');
-      await cargar();
-    } catch (error) { notificar('error', error.message); }
+  const eliminar = (item) => {
+    setConfirmacion({
+      mensaje: `¿Deseas eliminar "${`la evaluación de ${nombre(item.aprendiz) || `#${item.id}`}`}"? Esta acción no se puede deshacer.`,
+      ejecutar: async () => {
+        try {
+          await evaluacionService.eliminar(item.id);
+          setConfirmacion(null);
+          notificar('success', 'Registro eliminado correctamente.');
+          await cargar();
+        } catch (error) {
+          setConfirmacion(null);
+          notificar('error', error.message);
+        }
+      }
+    });
   };
 
   // Opciones de los filtros: solo aprendices y competencias que ya tienen evaluaciones.
@@ -214,9 +223,10 @@ export default function Evaluaciones({ notificar }) {
       {formulario && (
         <Formulario nombre="evaluación" editando={!!formulario.editando} campos={campos} alCambiar={alCambiar}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : vacio()}
-          onGuardar={guardar} onCerrar={cerrar}/>
+          onGuardar={guardar} notificar={notificar} onCerrar={cerrar}/>
       )}
       {detalle && <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}/>}
+      {confirmacion && <ConfirmacionEliminar mensaje={confirmacion.mensaje} onConfirmar={confirmacion.ejecutar} onCancelar={() => setConfirmacion(null)}/>}
     </section>
   );
 }

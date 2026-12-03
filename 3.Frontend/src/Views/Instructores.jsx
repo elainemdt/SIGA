@@ -1,21 +1,19 @@
 // ─────────────────────────────────────────────────────────────
 // Instructores.jsx · Módulo de gestión de instructores (/api/instructores).
-// Datos: id, tipo y número de documento, nombres, apellidos, correo, teléfono, especialidad y estado.
+// Datos: id, documento, nombres, apellidos, correo, teléfono, especialidad y estado.
 // Al ver el detalle de un instructor también se consultan sus fichas asignadas.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle, ListaRelacionada } from '../Components/Formulario';
+import Formulario, { ConfirmacionEliminar, Detalle, ListaRelacionada } from '../Components/Formulario';
 import { instructorService } from '../Services/instructorService';
 import { fichaService } from '../Services/fichaService';
-import { TIPOS_DOCUMENTO } from '../Utils/catalogos';
 
-const VACIO = { tipoDocumento: 'CC', numeroDocumento: '', nombres: '', apellidos: '', correo: '', telefono: '', especialidad: '', estado: 'ACTIVO' };
+const VACIO = { numeroDocumento: '', nombres: '', apellidos: '', correo: '', telefono: '', especialidad: '', estado: 'ACTIVO' };
 
 const CAMPOS = [
-  { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', tipo: 'select', requerido: true, opciones: TIPOS_DOCUMENTO },
   { nombre: 'numeroDocumento', etiqueta: 'Número de documento', tipo: 'text', requerido: true },
   { nombre: 'nombres', etiqueta: 'Nombres', tipo: 'text', requerido: true },
   { nombre: 'apellidos', etiqueta: 'Apellidos', tipo: 'text', requerido: true },
@@ -27,17 +25,18 @@ const CAMPOS = [
 
 const COLUMNAS = [
   { clave: 'id', etiqueta: 'ID' },
-  { clave: 'numeroDocumento', etiqueta: 'Documento', render: i => i.numeroDocumento && `${i.tipoDocumento || 'CC'} ${i.numeroDocumento}` },
+  { clave: 'numeroDocumento', etiqueta: 'Documento', render: i => i.numeroDocumento },
   { clave: 'nombres', etiqueta: 'Nombres' },
   { clave: 'apellidos', etiqueta: 'Apellidos' },
   { clave: 'correo', etiqueta: 'Correo' },
   { clave: 'telefono', etiqueta: 'Teléfono' },
+  { clave: 'fechaNacimiento', etiqueta: 'Nacimiento' },
   { clave: 'especialidad', etiqueta: 'Especialidad' },
   { clave: 'estado', etiqueta: 'Estado', tipo: 'estado' }
 ];
 
 const aFormulario = (i) => ({
-  tipoDocumento: i.tipoDocumento || 'CC', numeroDocumento: i.numeroDocumento || '', nombres: i.nombres || '', apellidos: i.apellidos || '',
+  numeroDocumento: i.numeroDocumento || '', nombres: i.nombres || '', apellidos: i.apellidos || '',
   correo: i.correo || '', telefono: i.telefono || '', especialidad: i.especialidad || '', estado: i.estado || 'ACTIVO'
 });
 
@@ -46,6 +45,7 @@ export default function Instructores({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [confirmacion, setConfirmacion] = useState(null);
   const [fichasAsignadas, setFichasAsignadas] = useState([]);
   const [cargandoFichas, setCargandoFichas] = useState(false);
 
@@ -71,13 +71,21 @@ export default function Instructores({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
-  const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "${`${item.nombres} ${item.apellidos}`.trim()}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await instructorService.eliminar(item.id);
-      notificar('success', 'Registro eliminado correctamente.');
-      await cargar();
-    } catch (error) { notificar('error', error.message); }
+  const eliminar = (item) => {
+    setConfirmacion({
+      mensaje: `¿Deseas eliminar "${`${item.nombres} ${item.apellidos}`.trim()}"? Esta acción no se puede deshacer.`,
+      ejecutar: async () => {
+        try {
+          await instructorService.eliminar(item.id);
+          setConfirmacion(null);
+          notificar('success', 'Registro eliminado correctamente.');
+          await cargar();
+        } catch (error) {
+          setConfirmacion(null);
+          notificar('error', error.message);
+        }
+      }
+    });
   };
 
   // Detalle + consulta de las fichas donde este instructor es el líder.
@@ -105,7 +113,7 @@ export default function Instructores({ notificar }) {
       {formulario && (
         <Formulario nombre="instructor" editando={!!formulario.editando} campos={CAMPOS}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
-          onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
+          onGuardar={guardar} notificar={notificar} onCerrar={() => setFormulario(null)}/>
       )}
       {detalle && (
         <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}>
@@ -113,6 +121,7 @@ export default function Instructores({ notificar }) {
             items={fichasAsignadas.map(f => ({ clave: f.id, titulo: `Ficha ${f.numeroFicha}`, detalle: `${f.programa} · ${f.jornada}` }))}/>
         </Detalle>
       )}
+      {confirmacion && <ConfirmacionEliminar mensaje={confirmacion.mensaje} onConfirmar={confirmacion.ejecutar} onCancelar={() => setConfirmacion(null)}/>}
     </section>
   );
 }

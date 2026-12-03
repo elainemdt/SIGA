@@ -35,6 +35,11 @@ public class EvaluacionController {
         return service.listarPorAprendiz(aprendizId);
     }
 
+    @GetMapping("/competencia/{competenciaId}")
+    public List<Evaluacion> listarPorCompetencia(@PathVariable Long competenciaId) {
+        return service.listarPorCompetencia(competenciaId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Evaluacion crear(@Valid @RequestBody EvaluacionRequest body) {

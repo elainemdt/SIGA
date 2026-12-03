@@ -49,6 +49,16 @@ public class DashboardService {
                 evaluacionRepo.countByCalificacionLessThan(NOTA_APROBACION));
     }
 
+    public ResumenEvaluaciones resumenEvaluaciones() {
+        Double promedio = evaluacionRepo.promedioGeneral();
+        return new ResumenEvaluaciones(
+                evaluacionRepo.count(),
+                promedio == null ? 0.0 : Math.round(promedio * 100.0) / 100.0,
+                evaluacionRepo.countByCalificacionGreaterThanEqual(NOTA_APROBACION),
+                evaluacionRepo.countByCalificacionLessThan(NOTA_APROBACION)
+        );
+    }
+
     public List<AprendicesPorFicha> aprendicesPorFicha() {
         return aprendizRepo.aprendicesPorFicha();
     }

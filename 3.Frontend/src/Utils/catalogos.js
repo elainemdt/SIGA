@@ -10,6 +10,9 @@ export const TIPOS_DOCUMENTO = [
   { valor: 'PPT', etiqueta: 'PPT · Permiso por Protección Temporal' },
   { valor: 'PA', etiqueta: 'PA · Pasaporte' },
   { valor: 'RC', etiqueta: 'RC · Registro civil' },
+  { valor: 'PEP', etiqueta: 'PEP · Permiso especial de permanencia' },
+  { valor: 'CD', etiqueta: 'CD · Documento alfanumérico' },
+  { valor: 'SC', etiqueta: 'SC · Salvoconducto' },
   { valor: 'OTRO', etiqueta: 'Otro' }
 ];
 

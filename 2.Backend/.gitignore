@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+.classpath
+.project
+.factorypath
+.settings/
+
+# Configuración local con credenciales
+application-local.properties
+.env

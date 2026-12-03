@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 Build-Jdk-Spec: 25
-Implementation-Title: SIGA
-Implementation-Version: 0.0.1-SNAPSHOT
+Implementation-Title: sistema_aprendices
+Implementation-Version: 1.0.0
 Created-By: Maven Integration for Eclipse
 

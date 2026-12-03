@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import com.sena.sistema_aprendices.validation.Validaciones;
 
 @Service
 @Transactional
@@ -43,6 +44,8 @@ public class AprendizService {
     }
 
     public Aprendiz crear(AprendizRequest r) {
+        Validaciones.persona(r.tipoDocumento(), r.numeroDocumento(), r.nombres(), r.apellidos(), r.telefono());
+        Validaciones.nacimiento(r.fechaNacimiento(), 14, "aprendiz");
         if (repo.existsByNumeroDocumento(r.numeroDocumento()))
             throw new DuplicadoException("Ya existe un aprendiz con el documento " + r.numeroDocumento());
         if (repo.existsByCorreo(r.correo()))
@@ -53,6 +56,8 @@ public class AprendizService {
     }
 
     public Aprendiz actualizar(Long id, AprendizRequest r) {
+        Validaciones.persona(r.tipoDocumento(), r.numeroDocumento(), r.nombres(), r.apellidos(), r.telefono());
+        Validaciones.nacimiento(r.fechaNacimiento(), 14, "aprendiz");
         Aprendiz a = obtener(id);
         if (repo.existsByNumeroDocumentoAndIdNot(r.numeroDocumento(), id))
             throw new DuplicadoException("Ya existe un aprendiz con el documento " + r.numeroDocumento());

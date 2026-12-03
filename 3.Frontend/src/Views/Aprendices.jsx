@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Header from '../Components/Header';
 import Tabla from '../Components/Tabla';
-import Formulario, { Detalle } from '../Components/Formulario';
+import Formulario, { ConfirmacionEliminar, Detalle } from '../Components/Formulario';
 import { aprendizService } from '../Services/aprendizService';
 import { fichaService } from '../Services/fichaService';
 import { TIPOS_DOCUMENTO, hoy } from '../Utils/catalogos';
@@ -42,6 +42,7 @@ export default function Aprendices({ notificar }) {
   const [cargando, setCargando] = useState(true);
   const [formulario, setFormulario] = useState(null);
   const [detalle, setDetalle] = useState(null);
+  const [confirmacion, setConfirmacion] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -79,13 +80,21 @@ export default function Aprendices({ notificar }) {
     } catch (error) { notificar('error', error.message); }
   };
 
-  const eliminar = async (item) => {
-    if (!window.confirm(`¿Seguro que deseas eliminar "${`${item.nombres} ${item.apellidos}`.trim()}"? Esta acción no se puede deshacer.`)) return;
-    try {
-      await aprendizService.eliminar(item.id);
-      notificar('success', 'Registro eliminado correctamente.');
-      await cargar();
-    } catch (error) { notificar('error', error.message); }
+  const eliminar = (item) => {
+    setConfirmacion({
+      mensaje: `¿Deseas eliminar "${`${item.nombres} ${item.apellidos}`.trim()}"? Esta acción no se puede deshacer.`,
+      ejecutar: async () => {
+        try {
+          await aprendizService.eliminar(item.id);
+          setConfirmacion(null);
+          notificar('success', 'Registro eliminado correctamente.');
+          await cargar();
+        } catch (error) {
+          setConfirmacion(null);
+          notificar('error', error.message);
+        }
+      }
+    });
   };
 
   const crear = () => setFormulario({ editando: null });
@@ -101,9 +110,10 @@ export default function Aprendices({ notificar }) {
       {formulario && (
         <Formulario nombre="aprendiz" editando={!!formulario.editando} campos={campos}
           valoresIniciales={formulario.editando ? aFormulario(formulario.editando) : VACIO}
-          onGuardar={guardar} onCerrar={() => setFormulario(null)}/>
+          onGuardar={guardar} notificar={notificar} onCerrar={() => setFormulario(null)}/>
       )}
       {detalle && <Detalle registro={detalle} onCerrar={() => setDetalle(null)} onEditar={editar}/>}
+      {confirmacion && <ConfirmacionEliminar mensaje={confirmacion.mensaje} onConfirmar={confirmacion.ejecutar} onCancelar={() => setConfirmacion(null)}/>}
     </section>
   );
 }
