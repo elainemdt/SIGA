@@ -30,7 +30,6 @@ const COLUMNAS = [
   { clave: 'apellidos', etiqueta: 'Apellidos' },
   { clave: 'correo', etiqueta: 'Correo' },
   { clave: 'telefono', etiqueta: 'Teléfono' },
-  { clave: 'fechaNacimiento', etiqueta: 'Nacimiento' },
   { clave: 'especialidad', etiqueta: 'Especialidad' },
   { clave: 'estado', etiqueta: 'Estado', tipo: 'estado' }
 ];

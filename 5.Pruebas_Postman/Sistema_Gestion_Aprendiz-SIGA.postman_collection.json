@@ -1,0 +1,541 @@
+{
+  "info": {
+    "_postman_id": "aef8970f-9674-45ad-b9e3-32aea6465b4e",
+    "name": "Sistema_Gestion_Aprendiz-SIGA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60677357",
+    "_collection_link": "https://go.postman.co/collection/60677357-aef8970f-9674-45ad-b9e3-32aea6465b4e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get_Aprendices",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/aprendices",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "aprendices"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post_Aprendices",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"tipoDocumento\": \"CC\",\r\n  \"numeroDocumento\": \"1098765432\",\r\n  \"nombres\": \"Daniel Alejandro\",\r\n  \"apellidos\": \"Rodriguez Perez\",\r\n  \"correo\": \"daniel.rodriguez@gmail.com\",\r\n  \"telefono\": \"3001234567\",\r\n  \"fechaNacimiento\": \"2004-08-15\",\r\n  \"estado\": \"ACTIVO\",\r\n  \"fichaId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/aprendices",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "aprendices"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Put_Aprendices",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"tipoDocumento\": \"CC\",\r\n  \"numeroDocumento\": \"1098765002\",\r\n  \"nombres\": \"Daniel Alejandro\",\r\n  \"apellidos\": \"Rodriguez Perez\",\r\n  \"correo\": \"daniel.rodriguez@gmail.com\",\r\n  \"telefono\": \"3009876543\",\r\n  \"fechaNacimiento\": \"2004-08-15\",\r\n  \"estado\": \"EGRESADO\",\r\n  \"fichaId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/aprendices/9",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "aprendices",
+            "9"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete_Aprendices",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/aprendices/9",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "aprendices",
+            "9"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get_Usuarios",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/usuarios",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post_Usuarios",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombres\": \"Laura Camila\",\r\n  \"apellidos\": \"Mendoza Torres\",\r\n  \"correo\": \"laura.mendoza@gmail.com\",\r\n  \"tipoDocumento\": \"CC\",\r\n  \"numeroDocumento\": \"1098765001\",\r\n  \"telefono\": \"3104567890\",\r\n  \"estado\": \"ACTIVO\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/usuarios",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Put_Usuarios",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombres\": \"Laura Camila\",\r\n  \"apellidos\": \"Mendoza Torres\",\r\n  \"correo\": \"laura.mendoza@gmail.com\",\r\n  \"tipoDocumento\": \"CC\",\r\n  \"numeroDocumento\": \"1098765001\",\r\n  \"telefono\": \"3109876543\",\r\n  \"estado\": \"INACTIVO\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/usuarios/5",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "usuarios",
+            "5"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get_Instructor",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/instructores",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "instructores"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post_Instructor",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"tipoDocumento\": \"CC\",\r\n  \"numeroDocumento\": \"789456123\",\r\n  \"nombres\": \"Andres Felipe\",\r\n  \"apellidos\": \"Moreno Diaz\",\r\n  \"correo\": \"andres.moreno@gmail.com\",\r\n  \"telefono\": \"3124567890\",\r\n  \"especialidad\": \"Desarrollo de software\",\r\n  \"estado\": \"ACTIVO\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/instructores",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "instructores"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Put_Instructor",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"tipoDocumento\": \"CC\",\r\n  \"numeroDocumento\": \"789456123\",\r\n  \"nombres\": \"Andres Felipe\",\r\n  \"apellidos\": \"Moreno Diaz\",\r\n  \"correo\": \"andres.moreno@gmail.com\",\r\n  \"telefono\": \"3129876540\",\r\n  \"especialidad\": \"Bases de datos\",\r\n  \"estado\": \"ACTIVO\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/instructores/4",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "instructores",
+            "4"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get_Fichas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/fichas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "fichas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post_Ficha",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"numeroFicha\": \"3150003\",\r\n  \"programa\": \"Análisis y Desarrollo de Software\",\r\n  \"fechaInicio\": \"2026-12-10\",\r\n  \"fechaFin\": \"2028-06-10\",\r\n  \"jornada\": \"NOCTURNA\",\r\n  \"estado\": \"ACTIVA\",\r\n  \"instructorId\": 4\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/fichas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "fichas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Put_Ficha",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"numeroFicha\": \"3150003\",\r\n  \"programa\": \"Análisis y Desarrollo de Software\",\r\n  \"fechaInicio\": \"2026-12-10\",\r\n  \"fechaFin\": \"2028-06-10\",\r\n  \"jornada\": \"MIXTA\",\r\n  \"estado\": \"ACTIVA\",\r\n  \"instructorId\": 4\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/fichas/4",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "fichas",
+            "4"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get_Competencias",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/competencias",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "competencias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post_Competencia",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"codigo\": \"220501045\",\r\n  \"nombre\": \"Desarrollar aplicaciones web\",\r\n  \"descripcion\": \"Construcción de aplicaciones web utilizando tecnologías frontend y backend.\",\r\n  \"duracionHoras\": 180,\r\n  \"estado\": \"ACTIVA\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/competencias",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "competencias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Put_Competencia",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get_Evaluaciones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/evaluaciones",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "evaluaciones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post_Evaluacion",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"aprendizId\": 1,\r\n  \"competenciaId\": 1,\r\n  \"instructorId\": 4,\r\n  \"calificacion\": 4.5,\r\n  \"observaciones\": \"El aprendiz demuestra buen dominio de los temas evaluados.\",\r\n  \"fecha\": \"2026-12-03\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/evaluaciones",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "evaluaciones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Put_Evaluacion",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"aprendizId\": 1,\r\n  \"competenciaId\": 1,\r\n  \"instructorId\": 4,\r\n  \"calificacion\": 4.0,\r\n  \"observaciones\": \"El aprendiz demuestra buen dominio de los temas evaluados.\",\r\n  \"fecha\": \"2026-12-03\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/evaluaciones/7",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "evaluaciones",
+            "7"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
